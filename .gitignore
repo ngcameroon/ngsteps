@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Upstream claat source kept locally for reference (Apache 2.0)
+/reference/

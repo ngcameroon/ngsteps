@@ -1,0 +1,10 @@
+{
+  "name": "@ngx-codelabs/core",
+  "version": "0.0.1",
+  "description": "claat-compatible codelab Markdown parser and data model. Framework-agnostic.",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

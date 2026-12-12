@@ -3,6 +3,10 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "paths": {
+      "@ngx-codelabs/core": ["./dist/ngx-codelabs/core"],
+      "@ngx-codelabs/viewer": ["./dist/ngx-codelabs/viewer"]
+    },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
@@ -19,5 +23,25 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true
   },
-  "files": []
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/ngx-codelabs/core/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ngx-codelabs/core/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ngx-codelabs/viewer/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/ngx-codelabs/viewer/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/demo/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/demo/tsconfig.spec.json"
+    }
+  ]
 }
