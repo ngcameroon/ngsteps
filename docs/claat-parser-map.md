@@ -203,6 +203,8 @@ Everything else is meant to match claat. These differences only affect input tha
 | `‘` (left single quote) | left curly, while `’` is made straight | both made straight |
 | Checklist header at the end of a step | also styles the first list of the next step | does not carry over |
 
+The viewer also shows an image's title as a caption (claat: on mouse hover only), and labels callouts "Tip" or "Warning" unless the author starts them with a bold label such as `**Note:**`.
+
 Not reproduced: raw `<dl><dt>positive</dt>…` HTML as an infobox.
 
 **Verification status:** claat's document-level tests are ported (`parse-codelab.spec.ts`). Its tests of internal HTML helpers (`html_test.go`) are not, because the helpers differ. The content expectations come from reading claat's source; output has not been compared with a running claat.

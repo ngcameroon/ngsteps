@@ -149,8 +149,8 @@ section {
 
 h2 {
   margin: 0 0 1.25rem;
-  font-size: 1.75rem;
-  line-height: 1.25;
+  font-size: 2rem;
+  line-height: 1.2;
 }
 
 /* Focused by script on step change, not reachable with Tab. */

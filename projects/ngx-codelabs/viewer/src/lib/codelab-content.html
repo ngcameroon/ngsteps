@@ -33,6 +33,7 @@
     @case ('link') {
       <a [href]="node.href" [attr.name]="node.name" [attr.target]="node.target" rel="noopener">
         <cl-codelab-content
+          inLink
           [nodes]="node.children"
           [environment]="environment()"
           [assetBaseUrl]="assetBaseUrl()"
@@ -42,7 +43,9 @@
     @case ('button') {
       <a class="button" [href]="node.href" target="_blank" rel="noopener">
         @if (node.download) {
-          <span aria-hidden="true">⤓</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+          </svg>
         }
         <span>
           <cl-codelab-content
@@ -54,12 +57,12 @@
       </a>
     }
     @case ('image') {
-      <img
-        loading="lazy"
+      <cl-lesson-image
         [src]="asset(node.src)"
         [alt]="node.alt ?? ''"
-        [attr.title]="node.title"
-        [style.width.px]="node.widthPx"
+        [caption]="node.title"
+        [widthPx]="node.widthPx"
+        [inLink]="inLink()"
       />
     }
     @case ('code') {
@@ -112,18 +115,33 @@
     }
     @case ('infobox') {
       <div role="note" class="infobox" [class.negative]="node.kind === 'negative'">
-        <strong class="infobox-label">{{ node.kind === 'negative' ? 'Warning' : 'Tip' }}</strong>
-        <cl-codelab-content
-          [nodes]="node.children"
-          [environment]="environment()"
-          [assetBaseUrl]="assetBaseUrl()"
-        />
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          @if (node.kind === 'negative') {
+            <path d="M12 4 2.5 20h19zM12 10v4m0 3v.01" />
+          } @else {
+            <path
+              d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1h6c0-.4.1-.8.5-1.1A6 6 0 0 0 12 3Z"
+            />
+          }
+        </svg>
+        <div>
+          @if (!startsWithLabel(node)) {
+            <strong class="infobox-label">
+              {{ node.kind === 'negative' ? 'Warning' : 'Tip' }}
+            </strong>
+          }
+          <cl-codelab-content
+            [nodes]="node.children"
+            [environment]="environment()"
+            [assetBaseUrl]="assetBaseUrl()"
+          />
+        </div>
       </div>
     }
     @case ('table') {
       <div class="table" role="group" aria-label="Table" tabindex="0">
-        <table>
-          @for (row of node.rows; track $index) {
+        <ng-template #rows let-rows>
+          @for (row of rows; track $index) {
             <tr>
               @for (cell of row; track $index) {
                 <ng-template #cellContent>
@@ -134,7 +152,11 @@
                   />
                 </ng-template>
                 @if (cell.header) {
-                  <th [attr.colspan]="cell.colspan" [attr.rowspan]="cell.rowspan">
+                  <th
+                    [attr.scope]="cell.colspan > 1 ? 'colgroup' : 'col'"
+                    [attr.colspan]="cell.colspan"
+                    [attr.rowspan]="cell.rowspan"
+                  >
                     <ng-container [ngTemplateOutlet]="cellContent" />
                   </th>
                 } @else {
@@ -145,6 +167,23 @@
               }
             </tr>
           }
+        </ng-template>
+        <table>
+          @let parts = splitTable(node);
+          @if (parts.head.length > 0) {
+            <thead>
+              <ng-container
+                [ngTemplateOutlet]="rows"
+                [ngTemplateOutletContext]="{ $implicit: parts.head }"
+              />
+            </thead>
+          }
+          <tbody>
+            <ng-container
+              [ngTemplateOutlet]="rows"
+              [ngTemplateOutletContext]="{ $implicit: parts.body }"
+            />
+          </tbody>
         </table>
       </div>
     }
@@ -153,18 +192,38 @@
     }
     @case ('youtube') {
       @if (youTubeUrl(node.videoId); as url) {
-        <iframe
-          class="video"
-          title="YouTube video"
-          loading="lazy"
-          allowfullscreen
-          [src]="url"
-        ></iframe>
+        <div class="embed">
+          <iframe
+            class="video"
+            title="YouTube video"
+            loading="lazy"
+            allowfullscreen
+            [src]="url"
+          ></iframe>
+          <a
+            class="embed-source"
+            target="_blank"
+            rel="noopener"
+            [href]="'https://www.youtube.com/watch?v=' + node.videoId"
+          >
+            Watch on YouTube
+          </a>
+        </div>
       }
     }
     @case ('iframe') {
       @if (iframeUrl(node.url); as url) {
-        <iframe title="Embedded page" loading="lazy" [src]="url"></iframe>
+        <div class="embed">
+          <iframe
+            loading="lazy"
+            [title]="'Embedded page from ' + hostname(node.url)"
+            [src]="url"
+          ></iframe>
+          <!-- Also the way out if the site is slow or refuses to be embedded. -->
+          <a class="embed-source" target="_blank" rel="noopener" [href]="node.url">
+            Open {{ hostname(node.url) }} in a new tab
+          </a>
+        </div>
       }
     }
     @case ('import') {

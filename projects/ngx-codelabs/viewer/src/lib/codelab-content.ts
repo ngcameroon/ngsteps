@@ -1,15 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
-import type { CodelabNode } from '@ngx-codelabs/core';
+import type { CodelabNode, InfoboxNode, TableCell, TableNode } from '@ngx-codelabs/core';
 import { CodeBlock } from './code-block';
+import { LessonImage } from './lesson-image';
 import { Survey } from './survey';
 import { resolveAsset, safeIframeUrl, youTubeEmbedUrl } from './urls';
 
 /** Renders a list of content nodes, recursing into nodes that have children. */
 @Component({
   selector: 'cl-codelab-content',
-  imports: [NgTemplateOutlet, CodeBlock, Survey],
+  imports: [NgTemplateOutlet, CodeBlock, LessonImage, Survey],
   templateUrl: './codelab-content.html',
   styleUrl: './codelab-content.css',
 })
@@ -19,6 +20,8 @@ export class CodelabContent {
   readonly environment = input<string>();
   /** Folder that relative image paths are resolved against. */
   readonly assetBaseUrl = input('');
+  /** The nodes are inside a link, so they cannot contain controls of their own. */
+  readonly inLink = input(false, { transform: booleanAttribute });
 
   protected readonly visibleNodes = computed(() =>
     this.nodes().filter((node) => matchesEnvironment(node.env, this.environment())),
@@ -43,6 +46,24 @@ export class CodelabContent {
   private readonly sanitizer = inject(DomSanitizer);
   /** Keeps each URL object stable, so change detection does not reload the iframe. */
   private readonly trustedUrls = new Map<string, SafeResourceUrl>();
+
+  /** Authors often open a callout with their own label, such as "**Note:**". */
+  protected startsWithLabel({ children: [block] }: InfoboxNode): boolean {
+    if (block?.type !== 'paragraph') return false;
+    const [first, second] = block.children;
+    if (first?.type !== 'text' || !first.bold) return false;
+    return /:\s*$/.test(first.value) || (second?.type === 'text' && /^\s*:/.test(second.value));
+  }
+
+  protected splitTable({ rows }: TableNode): { head: TableCell[][]; body: TableCell[][] } {
+    const firstBodyRow = rows.findIndex((row) => !row.every((cell) => cell.header));
+    const split = firstBodyRow === -1 ? rows.length : firstBodyRow;
+    return { head: rows.slice(0, split), body: rows.slice(split) };
+  }
+
+  protected hostname(url: string): string {
+    return new URL(url).hostname;
+  }
 
   protected asset(src: string): string {
     return resolveAsset(src, this.assetBaseUrl());

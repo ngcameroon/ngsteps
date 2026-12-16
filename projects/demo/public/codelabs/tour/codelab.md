@@ -18,13 +18,23 @@ This step is **plain Markdown** with *emphasis*, `inline code` and [a link](http
 - How callouts look
   - including nested lists
 
+### Work through a list
+
+1. Open the **Steps** panel.
+2. Pick any step, for example `Code`.
+   - Finished steps have a tick.
+   - The current step has a blue edge.
+3. Come back here.
+
+![A step with code, shown in the viewer](img/viewer.png "Click a large screenshot to see it at full size.")
+
 ### Callouts
 
 Positive
 : The short form that older codelabs use.
 
 > aside negative
-> The blockquote form, with **bold** text.
+> **Caution:** Authors can write their own label, and it replaces the default one.
 
 ## Code
 Duration: 3
@@ -65,10 +75,10 @@ npx ng serve
 ## Tables, questions and embeds
 Duration: 1:30
 
-| Package | Purpose |
-|---|---|
-| `core` | Parses Markdown |
-| `viewer` | Shows the result |
+| Package | Purpose | Needs Angular |
+|---|---|---|
+| `@ngx-codelabs/core` | Turns Markdown into a codelab | No |
+| `@ngx-codelabs/viewer` | Shows the codelab, one step at a time | Yes |
 
 <form>
 <name>How well do you know Angular?</name>

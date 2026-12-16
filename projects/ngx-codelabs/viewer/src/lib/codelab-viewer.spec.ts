@@ -233,6 +233,41 @@ describe('CodelabViewer content', () => {
     expect(section.querySelector('td')?.textContent).toBe('1');
   });
 
+  it("keeps the author's own callout label instead of adding one", async () => {
+    const section = await renderStep(
+      'Negative\n: **Caution:** hot\n\nPositive\n: **Note**: cold\n\nPositive\n: **Bold** start',
+    );
+    const labels = [...section.querySelectorAll('.infobox')].map(
+      (box) => box.querySelector('.infobox-label')?.textContent?.trim() ?? null,
+    );
+    expect(labels).toEqual([null, null, 'Tip']);
+  });
+
+  it('puts header rows in the table head', async () => {
+    const section = await renderStep('| A | B |\n|---|---|\n| 1 | 2 |');
+    expect(section.querySelectorAll('thead th[scope=col]').length).toBe(2);
+    expect(section.querySelectorAll('tbody td').length).toBe(2);
+  });
+
+  it('enlarges images that had to be shrunk, except inside links', async () => {
+    const section = await renderStep(
+      '![Screen](a.png "The finished app")\n\n[![Linked](b.png)](https://x.dev)\n\n![Small](c.png)',
+    );
+    const size = (img: Element, natural: number, shown: number) => {
+      Object.defineProperty(img, 'naturalWidth', { value: natural });
+      Object.defineProperty(img, 'clientWidth', { value: shown });
+      img.dispatchEvent(new Event('load'));
+    };
+    const [large, linked, small] = section.querySelectorAll('img');
+    size(large, 2000, 600);
+    size(linked, 2000, 600);
+    size(small, 300, 300);
+    await vi.waitFor(() => expect(section.querySelector('.zoom')).not.toBeNull());
+    const buttons = [...section.querySelectorAll('.zoom')].map((b) => b.getAttribute('aria-label'));
+    expect(buttons).toEqual(['Enlarge image: Screen']);
+    expect(section.querySelector('.caption')?.textContent).toBe('The finished app');
+  });
+
   it('resolves relative images only', async () => {
     const section = await renderStep('![a](img/a.png) ![b](https://x.dev/b.png)', {
       assetBaseUrl: '/labs/one/',
