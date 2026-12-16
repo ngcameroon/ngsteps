@@ -67,7 +67,8 @@ export type CodelabNode =
   | TableNode
   | SurveyNode
   | YouTubeNode
-  | IframeNode;
+  | IframeNode
+  | ImportNode;
 
 interface BaseNode {
   env?: string[];
@@ -75,6 +76,7 @@ interface BaseNode {
 
 export interface TextNode extends BaseNode {
   type: 'text';
+  /** `\n` is a hard line break (`<br>`); soft wraps are already spaces. */
   value: string;
   bold?: boolean;
   italic?: boolean;
@@ -118,6 +120,7 @@ export interface CodeNode extends BaseNode {
   value: string;
   /** ```` ```console ```` blocks: terminal output, no highlighting. */
   terminal: boolean;
+  /** Language hint without the `language-` prefix, e.g. `ts`. */
   language?: string;
 }
 
@@ -153,6 +156,8 @@ export interface TableNode extends BaseNode {
 }
 
 export interface TableCell {
+  /** True for `<th>` cells. */
+  header?: boolean;
   colspan: number;
   rowspan: number;
   children: CodelabNode[];
@@ -173,5 +178,11 @@ export interface YouTubeNode extends BaseNode {
 export interface IframeNode extends BaseNode {
   type: 'iframe';
   /** https only, host on the iframe allowlist (docs/claat-parser-map.md §5). */
+  url: string;
+}
+
+/** A `<<file.md>>` line. The parser does no I/O; the host resolves it with `parseFragment`. */
+export interface ImportNode extends BaseNode {
+  type: 'import';
   url: string;
 }

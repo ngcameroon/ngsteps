@@ -121,7 +121,7 @@ Dispatch order is `parseNode` (`parse.go:333`); the first match wins.
 | 6b | `### Frequently Asked Questions` | header text | `HeaderFAQ` | `<h2 class="faq">`. The next list becomes `<ul class="faq">`. |
 | 7 | `- item` / `1. item` | `<ul>`/`<ol>` | `ItemsList{type,start}` | `<ul>` or `<ol type start>`. Adjacent lists of the same type are merged. |
 | 8 | ```` ```console ```` | `<code class="language-console">` | `Code{term:true}` | `<pre>…</pre>` (no `<code>`, no highlighting) |
-| 9 | ```` ```lang ```` | `<code>` inside `<pre>` | `Code{lang}` | `<pre><code language="lang" class="lang">` |
+| 9 | ```` ```lang ```` | `<code>` inside `<pre>` | `Code{lang}` | `<pre><code language="language-lang" class="language-lang">` |
 | 10 | `<aside class="positive|negative">…</aside>` | `<aside>` | `Infobox` | `<aside class="special">` (positive) or `class="warning"` (negative). Any class other than `negative` counts as positive. |
 | 11 | `> aside positive` / `> aside negative` + following lines | `<blockquote>` whose first paragraph starts with that text | `Infobox` | as #10. **This is the working Markdown-native syntax.** |
 | 11a | `Positive` then `: text` on the next line | `<dt>` with text "positive" | `Infobox` | **Never fires.** See Quirks. |
@@ -175,8 +175,39 @@ Custom elements the viewer must replace (in `codelab-elements/`): `google-codela
 9. **The YouTube-via-image path** (`![https://youtube.com/watch?v=…]`) looks for an `id` attribute that Markdown images never have, so it probably returns nil. Verify this against a built claat.
 10. **Infobox class names are `special` and `warning`**, not `positive` and `negative`.
 
-## 8. Building a test suite against claat
+11. **The documented multi-line `<button>` form does not work.** With `<button>` on its own line, CommonMark leaves `[Download](url)` as plain text. `<button>[Download](url)</button>` on one line works.
+12. **Markdown inside `<aside>` needs blank lines around it**, for the same reason.
+13. **Empty table cells widen the cell before them** but are still emitted, so the row ends up with too many columns.
 
-- `claat/parser/md/html_test.go` (2,209 lines) and `parse_test.go` (418 lines) are table-driven. Port them as Vitest/Jasmine fixtures first.
+## 8. Where `@ngx-codelabs/core` differs on purpose
+
+Everything else is meant to match claat. These differences only affect input that claat drops, garbles or rejects:
+
+| Input | claat | `@ngx-codelabs/core` |
+|---|---|---|
+| `Positive` / `: text` | plain paragraph | infobox |
+| `<button>` on its own line around a Markdown link | plain text | button |
+| `author:` | ignored | same as `authors:` |
+| Metadata containing inline markup | everything after the markup is lost | kept, as plain text |
+| Front matter without a blank line before the closing `---` | becomes a bogus step | read as metadata |
+| `<<file.md>>` inside a code fence | internal placeholder comment is shown | shown as written |
+| `![https://youtube.com/watch?v=ID](x)` | dropped | YouTube embed |
+| Image whose alt text merely contains `https://` | can be dropped | image |
+| Image with a non-numeric `width` | dropped | image without a width |
+| Title with inline markup | contains a line break | one line |
+| List item with several paragraphs | paragraphs run together | separate paragraphs |
+| Empty table cell | see quirk 13 | one normal cell |
+| Embeds from `angular.dev` | not on the allowlist, so shown as an image | iframe |
+| `<th>` cells | same as `<td>` | `header: true` |
+| `‘` (left single quote) | left curly, while `’` is made straight | both made straight |
+| Checklist header at the end of a step | also styles the first list of the next step | does not carry over |
+
+Not reproduced: raw `<dl><dt>positive</dt>…` HTML as an infobox.
+
+**Verification status:** claat's document-level tests are ported (`parse-codelab.spec.ts`). Its tests of internal HTML helpers (`html_test.go`) are not, because the helpers differ. The content expectations come from reading claat's source; output has not been compared with a running claat.
+
+## 9. Building a test suite against claat
+
+- `parse_test.go` and `trim_test.go` are ported to `parse-codelab.spec.ts`.
 - `sample/codelab-4-codelab-markdown/` is 2019 output and does **not** match the current parser, so don't use it as a reference output.
 - The best reference output comes from building claat at `873fe39` (Go is **not installed** on this machine) and running it over a set of real codelabs: the sample, plus public `.md` codelabs from GDG and community repos. The `index.html` and `codelab.json` it produces become the expected outputs to compare against.

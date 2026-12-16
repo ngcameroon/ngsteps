@@ -16,7 +16,8 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/ngx-codelabs/core/tsconfig.lib.json",
-            "outputPath": "dist/ngx-codelabs/core"
+            "outputPath": "dist/ngx-codelabs/core",
+            "allowedNonPeerDependencies": ["markdown-it", "parse5"]
           },
           "configurations": {
             "production": {},
