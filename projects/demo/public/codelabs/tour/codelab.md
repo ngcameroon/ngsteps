@@ -31,7 +31,7 @@ Duration: 3
 
 Copy this component:
 
-```ts
+```ts title="src/app/counter.ts" {3,8}
 @Component({
   selector: 'app-counter',
   template: `<button (click)="add()">{{ count() }}</button>`,
@@ -41,6 +41,16 @@ export class Counter {
   add() {
     this.count.update((n) => n + 1);
   }
+}
+```
+
+Show the total in a template:
+
+```html title="src/app/cart.html"
+@if (items().length > 0) {
+  <p class="total">{{ total() | currency }}</p>
+} @else {
+  <p>Your cart is empty.</p>
 }
 ```
 

@@ -62,6 +62,18 @@ The viewer fills the window. To put it under your own header, give its container
 Colours and fonts can be changed with CSS custom properties such as `--cl-primary`; see
 [codelab-viewer.css](projects/ngx-codelabs/viewer/src/lib/codelab-viewer.css) for the full list.
 
+### Code blocks
+
+A code block can name its file and emphasise lines. claat ignores both.
+
+````md
+```ts title="src/app/counter.ts" {3,8-10}
+```
+````
+
+Code is coloured with [Shiki](https://shiki.style), which the browser downloads only when a step
+has code. Provide your own `CodeHighlighter` to use something else.
+
 ## Docs
 
 - [How claat's parser works](docs/claat-parser-map.md): the compatibility spec for `@ngx-codelabs/core`

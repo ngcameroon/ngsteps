@@ -20,7 +20,7 @@ import {
   lineText,
   rawText,
 } from './html-dom';
-import { IMPORT_COMMENT_PREFIX } from './markdown-to-html';
+import { FILENAME_ATTRIBUTE, IMPORT_COMMENT_PREFIX, LINES_ATTRIBUTE } from './markdown-to-html';
 import { type BlockMap, blockNodes, compactNodes } from './node-list';
 
 /** Hosts that may be embedded with `![https://host/...](image)`. claat's list plus angular.dev. */
@@ -286,11 +286,19 @@ export class StepParser {
       .find((name) => name.startsWith('language-'))
       ?.slice('language-'.length);
     const terminal = language === 'console';
+    const value = cleanText(rawText(element));
+    const filename = attr(element, FILENAME_ATTRIBUTE);
+    const highlightedLines = parseLineNumbers(
+      attr(element, LINES_ATTRIBUTE),
+      value.trimEnd().split('\n').length,
+    );
     const node: CodelabNode = {
       type: 'code',
-      value: cleanText(rawText(element)),
+      value,
       terminal,
       ...(language && !terminal && { language }),
+      ...(filename && { filename }),
+      ...(highlightedLines.length > 0 && { highlightedLines }),
     };
     this.blocks.set(node, pre);
     return [node];
@@ -367,6 +375,19 @@ function parseDurationMinutes(value: string): number {
   if (parts.length === 1) parts.push(0);
   const [seconds = 0, minutes = 0, hours = 0] = parts.reverse();
   return Math.ceil((hours * 3600 + minutes * 60 + seconds) / 60);
+}
+
+/** Reads `2,4-6` as 2, 4, 5 and 6. Leaves out lines that do not exist. */
+function parseLineNumbers(value: string, lineCount: number): number[] {
+  const lines = new Set<number>();
+  for (const part of value.split(',')) {
+    const range = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part);
+    if (!range) continue;
+    const start = Math.max(1, Number(range[1]));
+    const end = Math.min(lineCount, Number(range[2] ?? range[1]));
+    for (let line = start; line <= end; line++) lines.add(line);
+  }
+  return [...lines].sort((a, b) => a - b);
 }
 
 function parseUrl(value: string): URL | undefined {

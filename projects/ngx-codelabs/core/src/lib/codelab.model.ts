@@ -122,6 +122,10 @@ export interface CodeNode extends BaseNode {
   terminal: boolean;
   /** Language hint without the `language-` prefix, e.g. `ts`. */
   language?: string;
+  /** From `title="..."` after the language. Not in claat. */
+  filename?: string;
+  /** Lines to emphasise, counting from 1. From `{2,4-6}` after the language. Not in claat. */
+  highlightedLines?: number[];
 }
 
 export interface HeaderNode extends BaseNode {

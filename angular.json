@@ -46,7 +46,13 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/ngx-codelabs/viewer/tsconfig.lib.json",
-            "outputPath": "dist/ngx-codelabs/viewer"
+            "outputPath": "dist/ngx-codelabs/viewer",
+            "allowedNonPeerDependencies": [
+              "@shikijs/core",
+              "@shikijs/engine-javascript",
+              "@shikijs/langs",
+              "@shikijs/themes"
+            ]
           },
           "configurations": {
             "production": {},

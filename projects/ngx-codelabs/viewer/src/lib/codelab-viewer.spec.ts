@@ -170,7 +170,29 @@ describe('CodelabViewer content', () => {
 
   it('keeps code exactly as written', async () => {
     const section = await renderStep('```ts\nif (a) {\n  b("{{ c }}");\n}\n```');
-    expect(section.querySelector('pre')?.textContent).toBe('if (a) {\n  b("{{ c }}");\n}\n');
+    expect(section.querySelector('pre')?.textContent).toBe('if (a) {\n  b("{{ c }}");\n}');
+  });
+
+  it('colours code, including Angular templates inside components', async () => {
+    const section = await renderStep(
+      '```ts title="app.ts" {2}\n@Component({\n  template: \'@if (ok()) { <b>hi</b> }\',\n})\nclass A {}\n```',
+    );
+    const tokens = [...section.querySelectorAll<HTMLElement>('pre .token')];
+    const colour = (text: string) =>
+      tokens.find((t) => t.textContent?.trim() === text)?.style.getPropertyValue('--light');
+    expect(colour('class')).toBeTruthy();
+    expect(colour('@if')).toBeTruthy();
+    expect(colour('@if')).not.toBe(colour('hi'));
+    expect(section.querySelector('.label')?.textContent).toBe('app.ts');
+    expect(section.querySelector('.marked')?.textContent).toContain('template:');
+    expect(section.querySelectorAll('.marked').length).toBe(1);
+  });
+
+  it('shows code in an unknown language without colours', async () => {
+    const section = await renderStep('```nonsense\na b\n```');
+    expect(section.querySelector('pre')?.textContent).toBe('a b');
+    expect(section.querySelector('.token')).toBeNull();
+    expect(section.querySelector('.label')?.textContent).toBe('nonsense');
   });
 
   it('copies code and reports the result', async () => {
@@ -182,7 +204,7 @@ describe('CodelabViewer content', () => {
       await vi.waitFor(() =>
         expect(section.querySelector('[role=status]')?.textContent).toBe('Copied'),
       );
-      expect(writeText).toHaveBeenCalledWith('npm i\n');
+      expect(writeText).toHaveBeenCalledWith('npm i');
     } finally {
       vi.unstubAllGlobals();
     }

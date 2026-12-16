@@ -234,6 +234,22 @@ describe('content', () => {
     ]);
   });
 
+  it.each([
+    [
+      'ts title="src/app/app.ts" {2,4-5}',
+      { filename: 'src/app/app.ts', highlightedLines: [2, 4, 5] },
+    ],
+    ['ts {1-999999999}', { highlightedLines: [1, 2, 3, 4, 5] }],
+    ['ts {9, 0, 3-1, x}', {}],
+    ['ts title=""', {}],
+    ['ts', {}],
+  ])('reads the code options in "%s"', (info, expected) => {
+    const value = 'a\nb\nc\nd\ne\n';
+    expect(content(`\`\`\`${info}\n${value}\`\`\``)).toEqual([
+      { type: 'code', value, terminal: false, language: 'ts', ...expected },
+    ]);
+  });
+
   it('shifts header levels', () => {
     expect(content('### Three\n\n###### Six')).toMatchObject([
       { type: 'header', level: 2 },

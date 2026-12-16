@@ -3,6 +3,10 @@ import MarkdownIt from 'markdown-it';
 /** Prefix of the HTML comment that stands in for a `<<file.md>>` line. */
 export const IMPORT_COMMENT_PREFIX = 'codelab-import:';
 
+/** Attributes that carry a code fence's options to the HTML. */
+export const FILENAME_ATTRIBUTE = 'data-filename';
+export const LINES_ATTRIBUTE = 'data-lines';
+
 /** Same pattern as claat's `importsTagRegexp`: must fill a whole, unindented line. */
 const IMPORT_LINE = /^<<([^<>()]+\.md)>>\s*$/;
 
@@ -62,6 +66,18 @@ function createMarkdownIt() {
     },
     { alt: ['paragraph', 'reference', 'blockquote', 'list'] },
   );
+
+  // claat reads only the language, i.e. the first word, so these extras are safe to write.
+  parser.core.ruler.after('block', 'codelab_code_options', (state) => {
+    for (const token of state.tokens) {
+      if (token.type !== 'fence') continue;
+      const options = /^\s*\S+\s+(.+)$/.exec(token.info)?.[1] ?? '';
+      const filename = /(?:^|\s)title="([^"]+)"/.exec(options)?.[1];
+      const lines = /(?:^|\s)\{([\d,\s-]+)\}/.exec(options)?.[1];
+      if (filename) token.attrSet(FILENAME_ATTRIBUTE, filename);
+      if (lines) token.attrSet(LINES_ATTRIBUTE, lines);
+    }
+  });
 
   parser.core.ruler.after('inline', 'codelab_typography', (state) => {
     for (const block of state.tokens) {

@@ -198,6 +198,7 @@ Everything else is meant to match claat. These differences only affect input tha
 | List item with several paragraphs | paragraphs run together | separate paragraphs |
 | Empty table cell | see quirk 13 | one normal cell |
 | Embeds from `angular.dev` | not on the allowlist, so shown as an image | iframe |
+| `title="app.ts"` and `{2,4-6}` after a code fence's language | ignored | file name and emphasised lines |
 | `<th>` cells | same as `<td>` | `header: true` |
 | `‘` (left single quote) | left curly, while `’` is made straight | both made straight |
 | Checklist header at the end of a step | also styles the first list of the next step | does not carry over |
