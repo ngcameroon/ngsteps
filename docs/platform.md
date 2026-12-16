@@ -1,4 +1,4 @@
-# The platform
+# ngSteps, the platform
 
 Status: **agreed, being built** (2026-12-16)
 
@@ -56,7 +56,8 @@ replaces the demo app.
 
 1. Creators write in an editor on the site. That needs accounts, a database and a review step
    before launch.
-2. The platform gets its own name, not "Codelabs", which is what Google calls its site.
+2. The platform is called **ngSteps** (final, 2026-12-17). It is a product of
+   [Angular Cameroon](https://www.ngcameroon.com) and will be at `steps.ngcameroon.com`.
 3. The look is black and white, in the shadcn/Spartan style, and the app is built with Spartan.
 4. The installable extras (Spartan and Optimus versions of the viewer, `ng add`) come after the
    platform launches.

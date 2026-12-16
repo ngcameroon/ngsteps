@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { BuildDemo } from './build-demo';
-import { Cursor } from '../shared/cursor';
+import { Cursor } from '../../shared/cursor';
 import { StairBackdrop } from './stair-backdrop';
 
 @Component({

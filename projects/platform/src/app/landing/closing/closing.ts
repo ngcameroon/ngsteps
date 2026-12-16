@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { Cursor } from '../shared/cursor';
-import { canMove } from '../shared/motion';
-import { STAIRS } from './staircase';
+import { Cursor } from '../../shared/cursor';
+import { canMove } from '../../shared/motion';
+import { STAIRS } from '../staircase/staircase';
 
 const MINUTE = 60_000;
 const TOTAL = STAIRS.reduce((sum, { minutes }) => sum + minutes, 0);

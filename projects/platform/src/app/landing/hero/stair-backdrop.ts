@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
-import { canMove } from '../shared/motion';
+import { canMove } from '../../shared/motion';
 
 /**
  * A staircase on squared paper, behind the hero. It rises once when the page opens, and the

@@ -1,8 +1,8 @@
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
-import { Cursor } from '../shared/cursor';
+import { Cursor } from '../../shared/cursor';
 import { GrowingApp } from './growing-app';
-import { canMove } from '../shared/motion';
-import { ScrollSteps } from './scroll-steps';
+import { canMove } from '../../shared/motion';
+import { ScrollSteps } from '../../shared/scroll-steps';
 
 interface Stair {
   readonly title: string;

@@ -16,8 +16,9 @@ import { SITE_NAME } from '../site';
               Learn Angular one step at a time.
             </p>
             <p class="text-muted-foreground mt-3 max-w-sm leading-relaxed">
-              {{ siteName }} is a free community project. It is not run by Google or the Angular
-              team.
+              {{ siteName }} is free, and made by
+              <a href="https://www.ngcameroon.com" class="maker">Angular Cameroon</a>. It is not run
+              by Google or the Angular team.
             </p>
           </div>
           <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
@@ -78,6 +79,13 @@ import { SITE_NAME } from '../site';
       text-decoration: underline;
     }
 
+    .maker {
+      color: var(--foreground);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .maker:focus-visible,
     li a:focus-visible {
       outline: 2px solid var(--ring);
       outline-offset: 2px;

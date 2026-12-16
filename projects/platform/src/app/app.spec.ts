@@ -6,7 +6,7 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import catalogue from '../../public/catalogue.json';
 import { routes } from './app.routes';
-import { STAIRS } from './landing/staircase';
+import { STAIRS } from './landing/staircase/staircase';
 import { filterCodelabs, totalMinutes, type CodelabSummary } from './catalogue/codelab-summary';
 
 const summary = (id: string, changes: Partial<CodelabSummary> = {}): CodelabSummary => ({

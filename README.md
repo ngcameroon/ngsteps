@@ -10,7 +10,7 @@ A maintained, Angular-native successor to Google's archived [claat](https://gith
 |---|---|---|
 | `@ngx-codelabs/core` | `projects/ngx-codelabs/core` | claat-compatible Markdown parser and data model. Framework-agnostic. |
 | `@ngx-codelabs/viewer` | `projects/ngx-codelabs/viewer` | Angular components that render a codelab. |
-| `platform` | `projects/platform` | The learning platform: a searchable catalogue of codelabs. Uses the two packages above and [Spartan](https://spartan.ng). |
+| `platform` | `projects/platform` | **ngSteps**, the learning platform by [Angular Cameroon](https://www.ngcameroon.com): a searchable catalogue of codelabs. Uses the two packages above and [Spartan](https://spartan.ng). |
 
 A build-time compiler (`@ngx-codelabs/builder`) that turns `.md` files into JSON will be added later as a Node package.
 

@@ -1,2 +1,2 @@
-/** Working name. Also written in `index.html`. */
+/** Also written in `index.html`. */
 export const SITE_NAME = 'ngSteps';

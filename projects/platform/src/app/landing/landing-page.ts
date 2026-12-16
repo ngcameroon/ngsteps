@@ -5,10 +5,10 @@ import { Catalogue } from '../catalogue/catalogue';
 import { CodelabCard } from '../catalogue/codelab-card';
 import { LEVELS, LEVEL_LABELS, type Level } from '../catalogue/codelab-summary';
 import { Footer } from '../shared/footer';
-import { Closing } from './closing';
-import { Hero } from './hero';
-import { NextLineStory } from './next-line-story';
-import { Staircase } from './staircase';
+import { Closing } from './closing/closing';
+import { Hero } from './hero/hero';
+import { NextLineStory } from './story/next-line-story';
+import { Staircase } from './staircase/staircase';
 
 const LEVEL_PROMISES: Record<Level, string> = {
   beginner: 'You know some HTML and JavaScript. Build your first apps and see how Angular thinks.',
