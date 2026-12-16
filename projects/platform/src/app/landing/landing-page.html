@@ -1,0 +1,98 @@
+<app-hero />
+
+<section class="border-t">
+  <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+    <app-next-line-story />
+    <p class="text-muted-foreground mt-10 max-w-2xl text-lg leading-relaxed text-pretty sm:px-6">
+      That third line is an easy place to get stuck. In a codelab you write the code yourself, in
+      your own editor, and you always know what comes next.
+    </p>
+    <dl class="mt-14 grid gap-10 sm:grid-cols-3 sm:px-6">
+      <div>
+        <dt class="text-lg font-semibold">Small steps</dt>
+        <dd class="text-muted-foreground mt-2 leading-relaxed">
+          One idea at a time. New lines are marked, so you always know what changed.
+        </dd>
+      </div>
+      <div>
+        <dt class="text-lg font-semibold">Stop when you like</dt>
+        <dd class="text-muted-foreground mt-2 leading-relaxed">
+          Your place is saved in your browser. Come back tomorrow and carry on from the same step.
+        </dd>
+      </div>
+      <div>
+        <dt class="text-lg font-semibold">No guessing</dt>
+        <dd class="text-muted-foreground mt-2 leading-relaxed">
+          Each codelab tells you its level, how long it takes and which Angular version it uses.
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<app-staircase />
+
+<section class="border-t">
+  <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+    <h2 class="text-3xl font-bold tracking-tight sm:text-5xl">Start where you are</h2>
+    <ul class="mt-12 border-t">
+      @for (item of levels(); track item.level) {
+        <li
+          class="hover:next-line has-focus-visible:ring-ring relative -mx-4 grid gap-x-8 gap-y-2 border-b px-4 py-7 sm:mx-0 sm:px-6 has-focus-visible:ring-2 sm:grid-cols-[14rem_1fr_auto] sm:items-baseline"
+        >
+          <h3 class="text-2xl font-bold tracking-tight">
+            <a
+              routerLink="/codelabs"
+              [queryParams]="{ level: item.level }"
+              class="outline-none after:absolute after:inset-0"
+              >{{ item.label }}</a
+            >
+          </h3>
+          <p class="text-muted-foreground max-w-xl leading-relaxed">{{ item.promise }}</p>
+          <p class="text-sm tabular-nums">
+            @if (item.count !== undefined) {
+              {{
+                item.count === 0
+                  ? 'Coming soon'
+                  : item.count === 1
+                    ? '1 codelab'
+                    : item.count + ' codelabs'
+              }}
+            }
+          </p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+@if (featured().length > 0) {
+  <section class="squared-paper border-t">
+    <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div>
+          <h2 class="text-4xl leading-none font-bold tracking-tighter sm:text-6xl lg:text-7xl">
+            Pick one and begin
+          </h2>
+          <p class="text-muted-foreground mt-5 max-w-xl text-lg">
+            Every stair is a step of the codelab. The wider it is, the longer it takes.
+          </p>
+        </div>
+        <a hlmBtn variant="outline" size="lg" class="h-12 px-6 text-base" routerLink="/codelabs"
+          >See all codelabs</a
+        >
+      </div>
+      <ul class="mt-12 grid gap-6 lg:grid-cols-[3fr_2fr] lg:grid-rows-2">
+        @for (codelab of featured(); track codelab.id) {
+          <li class="lg:first:row-span-2">
+            <app-codelab-card [codelab]="codelab" [headingLevel]="3" [featured]="$first" />
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}
+
+<app-closing />
+
+<app-footer />

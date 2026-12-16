@@ -6,8 +6,8 @@
     "author": "ngSteps team",
     "level": "beginner",
     "topics": ["Signals"],
-    "durationMinutes": 18,
-    "angularVersion": 22
+    "angularVersion": 22,
+    "stepMinutes": [1, 4, 4, 4, 4, 1]
   },
   {
     "id": "tour",
@@ -16,7 +16,7 @@
     "author": "ngSteps team",
     "level": "intermediate",
     "topics": ["Writing codelabs"],
-    "durationMinutes": 7
+    "stepMinutes": [2, 3, 2]
   },
   {
     "id": "claat-sample",
@@ -25,6 +25,6 @@
     "author": "Marc DiPasquale",
     "level": "beginner",
     "topics": ["Writing codelabs"],
-    "durationMinutes": 14
+    "stepMinutes": [2, 4, 5, 2, 1]
   }
 ]

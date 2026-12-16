@@ -1,0 +1,37 @@
+<section class="closing bg-primary text-primary-foreground">
+  <div class="mx-auto max-w-7xl px-4 pt-44 pb-20 sm:px-6 lg:pt-60 lg:pb-28">
+    <h2 class="leading-[0.98] font-bold tracking-tighter text-balance">
+      By <span class="whitespace-nowrap">{{ finish() }}</span>, you could have built an Angular app
+    </h2>
+
+    <div #track class="track" [class.filled]="filled()" [style.--total]="total" aria-hidden="true">
+      <div class="runner"><app-cursor #cursor watchful /></div>
+      <div class="minutes">
+        @for (step of steps; track $index) {
+          <div class="step" [style.flex-grow]="step.length">
+            @for (minute of step; track minute) {
+              <i [style.--minute]="minute"></i>
+            }
+          </div>
+        }
+      </div>
+      <div class="mt-3 flex justify-between text-sm sm:text-base">
+        <span>{{ now() }}, now</span>
+        <span>{{ finish() }}, done</span>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <a
+        hlmBtn
+        variant="secondary"
+        size="lg"
+        class="focus-visible:ring-primary-foreground h-14 px-8 text-lg"
+        routerLink="/codelabs/signal-counter"
+        (pointerenter)="cursor.jump()"
+        >Start building now</a
+      >
+      <p class="text-lg">{{ total }} minutes, six small steps, free.</p>
+    </div>
+  </div>
+</section>

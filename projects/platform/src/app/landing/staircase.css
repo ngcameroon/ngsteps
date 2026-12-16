@@ -1,0 +1,205 @@
+/* Tall, so that there is something to scroll through while the stage stays in place. */
+.scene {
+  height: calc(100svh + 6 * 45svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: clip;
+}
+
+.stairs {
+  /* How tall the first stair is, and how much each one adds, as a share of the staircase. */
+  --first: 12%;
+  --rise: 14%;
+  /* How deep the stairs look. */
+  --depth: 0.75rem;
+
+  position: absolute;
+  /* In front of the app, so that the cursor never disappears behind it. */
+  z-index: 11;
+  inset: auto 0 0;
+  height: 44%;
+  /* The size of the cursor. */
+  font-size: 2rem;
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  align-items: end;
+  height: 100%;
+}
+
+/* The drawing of a stair, which stays until the stair is built over it. */
+li {
+  position: relative;
+  height: calc(var(--first) + var(--i) * var(--rise));
+  border: 1.5px dashed color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  border-block-end: 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.3;
+  transition: color 200ms ease-out;
+}
+
+li + li {
+  border-inline-start: 0;
+}
+
+.built {
+  border-color: transparent;
+}
+
+.here {
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 0.5rem 0.625rem;
+}
+
+code {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* A solid block: a front, a top and a right side. It rises out of the ground. */
+.block {
+  --front: var(--muted);
+  --top: color-mix(in oklab, var(--muted), var(--foreground) 12%);
+  --side: color-mix(in oklab, var(--muted), var(--foreground) 22%);
+
+  position: absolute;
+  inset: -1.5px;
+  background: var(--front);
+  visibility: hidden;
+  transform: translateY(calc(100% + var(--depth)));
+  transition:
+    transform 340ms cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    background-color 250ms ease-out,
+    visibility 340ms;
+}
+
+.built .block {
+  visibility: visible;
+  transform: none;
+}
+
+.here .block {
+  --front: var(--primary);
+  --top: color-mix(in oklab, var(--primary), var(--background) 45%);
+  --side: color-mix(in oklab, var(--primary), var(--background) 25%);
+}
+
+.block::before,
+.block::after {
+  content: '';
+  position: absolute;
+  transition: background-color 250ms ease-out;
+}
+
+.block::before {
+  inset: calc(-1 * var(--depth)) 0 auto;
+  height: var(--depth);
+  background: var(--top);
+  transform: skewX(-45deg);
+  transform-origin: bottom;
+}
+
+.block::after {
+  inset: 0 calc(-1 * var(--depth)) 0 auto;
+  width: var(--depth);
+  background: var(--side);
+  transform: skewY(-45deg);
+  transform-origin: left;
+}
+
+/* As large as the staircase, so that percentages in the transform are parts of the staircase. */
+.climber {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  transform: translate(
+    calc(var(--current) * 100% / var(--count)),
+    calc(-1 * (var(--first) + var(--current) * var(--rise)))
+  );
+  transition: transform 340ms cubic-bezier(0.3, 0.6, 0.4, 1);
+  pointer-events: none;
+}
+
+/* In the middle of the top of the block, halfway back. */
+.stand {
+  position: relative;
+  display: flex;
+  margin-inline-start: calc(50% / var(--count) - 0.25em + var(--depth) / 2);
+  margin-block-end: calc(var(--depth) / 2);
+}
+
+.party {
+  position: absolute;
+  inset: 0 auto auto 50%;
+}
+
+.caption {
+  animation: arrive 300ms ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .stairs {
+    --first: 13%;
+    /* Less than the padding of the labels, so that a side never covers the next label. */
+    --depth: 1.125rem;
+
+    height: 84%;
+    font-size: 4rem;
+  }
+
+  .label {
+    padding: 1rem 1.25rem;
+  }
+}
+
+/* No scrolling scene: the finished staircase, with the cursor at the top. */
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  li,
+  .block,
+  .block::before,
+  .block::after,
+  .climber {
+    transition: none;
+  }
+
+  .caption {
+    animation: none;
+  }
+}

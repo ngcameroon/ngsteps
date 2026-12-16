@@ -4,8 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import catalogue from '../../public/catalogue.json';
 import { routes } from './app.routes';
-import { filterCodelabs, type CodelabSummary } from './catalogue/codelab-summary';
+import { STAIRS } from './landing/staircase';
+import { filterCodelabs, totalMinutes, type CodelabSummary } from './catalogue/codelab-summary';
 
 const summary = (id: string, changes: Partial<CodelabSummary> = {}): CodelabSummary => ({
   id,
@@ -14,7 +16,7 @@ const summary = (id: string, changes: Partial<CodelabSummary> = {}): CodelabSumm
   author: 'Ada',
   level: 'beginner',
   topics: [],
-  durationMinutes: 5,
+  stepMinutes: [2, 3],
   ...changes,
 });
 const codelabs = [
@@ -62,25 +64,71 @@ describe('platform', () => {
     return harness;
   }
 
+  it('lets visitors build an app on the landing page', async () => {
+    const harness = await open('/');
+    const demo = harness.routeNativeElement!.querySelector('app-build-demo')!;
+    const press = async (name: string) => {
+      [...demo.querySelectorAll('button')].find((b) => b.textContent?.includes(name))!.click();
+      await harness.fixture.whenStable();
+    };
+    const code = () => demo.querySelector('pre')!.textContent;
+    expect(code()).toContain('signal(0)');
+    expect(code()).not.toContain('<button');
+
+    await press('Next: make it count');
+    expect(code()).toContain('<button (click)="add()">');
+    await press('Add 1');
+    expect(demo.querySelector('.running')?.textContent).toContain('update');
+
+    await press('Next: let it react');
+    expect(demo.textContent).toContain('odd');
+    expect(demo.querySelector('a')?.getAttribute('href')).toBe('/codelabs/signal-counter');
+  });
+
+  it('promises the time that the first codelab takes', async () => {
+    const counter = catalogue.find((codelab) => codelab.id === 'signal-counter')!;
+    const harness = await open('/');
+    const promise = `${totalMinutes(counter as CodelabSummary)} minutes`;
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toContain(promise);
+  });
+
+  it('says what time the visitor could be done', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 0, 1, 21, 42).getTime());
+    const harness = await open('/');
+    vi.restoreAllMocks();
+    const closing = harness.routeNativeElement!.querySelector('app-closing')!;
+    const done = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+    expect(closing.querySelector('h2')?.textContent).toContain(
+      done.format(new Date(2026, 0, 1, 22, 0)),
+    );
+    expect(closing.querySelectorAll('i:not(app-cursor i)').length).toBe(18);
+  });
+
+  it('shows the real steps of the first codelab on the staircase', () => {
+    const counter = catalogue.find((codelab) => codelab.id === 'signal-counter')!;
+    expect(STAIRS.map((stair) => stair.minutes)).toEqual(counter.stepMinutes);
+  });
+
   it('lists the codelabs and filters them from the URL', async () => {
-    const harness = await open('/?level=advanced');
+    const harness = await open('/codelabs?level=advanced');
     const page = harness.routeNativeElement!;
-    const titles = () => [...page.querySelectorAll('h2')].map((h) => h.textContent?.trim());
+    const titles = () =>
+      [...page.querySelectorAll('article [role=heading]')].map((h) => h.textContent?.trim());
     expect(titles()).toEqual(['Title two']);
 
     page.querySelector<HTMLButtonElement>('[role=group] button')!.click();
     await harness.fixture.whenStable();
     expect(titles()).toEqual(['Title one', 'Title two']);
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(TestBed.inject(Router).url).toBe('/codelabs');
   });
 
   it('offers to clear the filters when nothing matches', async () => {
-    const harness = await open('/?q=nothing');
+    const harness = await open('/codelabs?q=nothing');
     const page = harness.routeNativeElement!;
     expect(page.querySelector('[role=status]')?.textContent).toContain('No codelabs match');
     [...page.querySelectorAll('button')].at(-1)!.click();
     await harness.fixture.whenStable();
-    expect(page.querySelectorAll('h2').length).toBe(2);
+    expect(page.querySelectorAll('article').length).toBe(2);
   });
 
   it('opens a codelab and names the page after it', async () => {

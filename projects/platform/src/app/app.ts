@@ -14,18 +14,30 @@ import { Theme } from './theme';
     <header class="flex h-14 items-center justify-between border-b px-4 sm:px-6">
       <a
         routerLink="/"
-        class="focus-visible:ring-ring rounded-sm text-lg font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
-        >{{ siteName }}</a
+        class="focus-visible:ring-ring flex items-center gap-2.5 rounded-sm text-lg font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
       >
-      <button
-        hlmBtn
-        variant="ghost"
-        size="icon"
-        [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
-        (click)="theme.toggle()"
-      >
-        <ng-icon [name]="theme.dark() ? 'lucideSun' : 'lucideMoon'" aria-hidden="true" />
-      </button>
+        <svg
+          viewBox="0 0 24 24"
+          class="size-5 fill-none stroke-current stroke-4"
+          aria-hidden="true"
+        >
+          <path d="M2 5h9M6.5 12h9" class="opacity-45" />
+          <path d="M11 19h11" />
+        </svg>
+        {{ siteName }}
+      </a>
+      <nav aria-label="Main" class="flex items-center gap-1">
+        <a hlmBtn variant="ghost" routerLink="/codelabs">Codelabs</a>
+        <button
+          hlmBtn
+          variant="ghost"
+          size="icon"
+          [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          (click)="theme.toggle()"
+        >
+          <ng-icon [name]="theme.dark() ? 'lucideSun' : 'lucideMoon'" aria-hidden="true" />
+        </button>
+      </nav>
     </header>
     <main>
       <router-outlet />

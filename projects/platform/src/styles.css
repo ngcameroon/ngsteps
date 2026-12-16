@@ -106,3 +106,17 @@ cl-codelab-viewer {
   --cl-font: var(--font-sans);
   --cl-code-font: var(--font-mono);
 }
+
+/* "The next line", the mark that the whole design is built on. See docs/design.md. */
+@utility next-line {
+  background: var(--muted);
+  box-shadow: inset 0.1875rem 0 0 var(--primary);
+  color: var(--foreground);
+}
+
+@utility squared-paper {
+  --grid: color-mix(in oklab, var(--foreground) 5%, transparent);
+  background:
+    linear-gradient(to left, var(--grid) 1px, transparent 1px) right bottom / 3.5rem 3.5rem,
+    linear-gradient(to top, var(--grid) 1px, transparent 1px) right bottom / 3.5rem 3.5rem;
+}

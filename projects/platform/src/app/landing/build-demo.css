@@ -1,0 +1,46 @@
+.line {
+  display: block;
+  min-height: 1.375rem;
+  padding-inline: 1.25rem;
+  transition: background-color 400ms ease-out;
+}
+
+/* What this step adds stands out; what was there before steps back. */
+.dim {
+  color: var(--muted-foreground);
+}
+
+/* When the page opens, the first lines are written one after another. */
+.opening {
+  animation: arrive 300ms calc(var(--line) * 60ms) ease-out backwards;
+}
+
+.added {
+  font-weight: 500;
+  animation: arrive 350ms ease-out;
+}
+
+.running {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  /* On at once, then fades. */
+  transition-duration: 0ms;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    transition: none;
+  }
+
+  .opening,
+  .added {
+    animation: none;
+  }
+}

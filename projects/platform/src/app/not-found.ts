@@ -11,7 +11,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
       <p class="text-muted-foreground">
         The link may be old, or the codelab may have been removed.
       </p>
-      <a hlmBtn routerLink="/">See all codelabs</a>
+      <a hlmBtn routerLink="/codelabs">See all codelabs</a>
     </div>
   `,
 })

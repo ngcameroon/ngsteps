@@ -1,0 +1,60 @@
+<section
+  [appScrollSteps]="stairs.length"
+  pinned
+  class="scene border-t"
+  aria-labelledby="staircase-title"
+>
+  <div class="stage squared-paper">
+    <div class="relative z-10 mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 lg:pt-12">
+      <div class="lg:max-w-sm">
+        <h2
+          id="staircase-title"
+          class="text-3xl leading-[1.05] font-bold tracking-tighter text-balance sm:text-5xl"
+        >
+          From nothing to a working app
+        </h2>
+        <!-- The list below has all of this for screen readers. -->
+        <div aria-hidden="true">
+          <p class="mt-3 text-lg lg:mt-4">
+            Minute
+            <span class="inline-block min-w-[2ch] text-3xl font-bold tabular-nums">{{
+              stairs[current()].elapsed
+            }}</span>
+            of {{ total }}
+          </p>
+          @for (stair of [stairs[current()]]; track stair.title) {
+            <div class="caption mt-1">
+              <p class="font-semibold lg:hidden">{{ stair.title }}</p>
+              <p class="text-muted-foreground lg:text-lg">{{ stair.text }}</p>
+            </div>
+          }
+        </div>
+        <app-growing-app class="mt-4 max-w-80 lg:mt-5" [step]="current()" />
+      </div>
+    </div>
+
+    <div class="stairs" [style.--count]="stairs.length" [style.--current]="current()">
+      <ol>
+        @for (stair of stairs; track stair.title; let i = $index) {
+          <li [style.--i]="i" [class.built]="i <= current()" [class.here]="i === current()">
+            <div class="block" aria-hidden="true"></div>
+            <div class="label">
+              <span aria-hidden="true" class="text-sm tabular-nums">{{ i + 1 }}</span>
+              <span class="max-lg:sr-only">{{ stair.title }}</span>
+              <span class="sr-only">, {{ stair.minutes }} min. {{ stair.text }}</span>
+              @if (stair.code) {
+                <code aria-hidden="true" class="mt-2 text-xs max-lg:hidden">{{ stair.code }}</code>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+      <div class="climber">
+        <div class="stand">
+          <div class="party"></div>
+          <app-cursor />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

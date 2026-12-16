@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
+import { Footer } from '../shared/footer';
 import { Catalogue } from './catalogue';
 import { CodelabCard } from './codelab-card';
 import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
@@ -10,15 +11,12 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
 /** Every codelab, with a search and filters that are kept in the URL so they can be shared. */
 @Component({
   selector: 'app-catalogue-page',
-  imports: [CodelabCard, HlmButton, HlmInput, HlmNativeSelectImports],
+  imports: [CodelabCard, Footer, HlmButton, HlmInput, HlmNativeSelectImports],
   template: `
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-        Learn Angular by building
-      </h1>
+    <div class="mx-auto min-h-[80svh] max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">All codelabs</h1>
       <p class="text-muted-foreground mt-4 max-w-2xl text-lg text-pretty">
-        Step-by-step codelabs written by Angular developers. Pick one, follow the steps, and finish
-        with something that works.
+        Pick one, follow the steps, and finish with something that works.
       </p>
 
       <search class="mt-10 flex flex-wrap items-center gap-3">
@@ -63,7 +61,7 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
       <p class="text-muted-foreground mt-8 text-sm" role="status">{{ status() }}</p>
 
       @if (found().length > 0) {
-        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           @for (codelab of found(); track codelab.id) {
             <li><app-codelab-card [codelab]="codelab" /></li>
           }
@@ -72,6 +70,7 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
         <button hlmBtn variant="outline" class="mt-4" (click)="clear()">Clear the filters</button>
       }
     </div>
+    <app-footer />
   `,
 })
 export class CataloguePage {

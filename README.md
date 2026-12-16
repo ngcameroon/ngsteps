@@ -95,6 +95,7 @@ has code. Provide your own `CodeHighlighter` to use something else.
 ## Docs
 
 - [How claat's parser works](docs/claat-parser-map.md): the compatibility spec for `@ngx-codelabs/core`
+- [Design concept: the next line](docs/design.md)
 - [Feature: documentation side pane](docs/features/docs-side-pane.md) (planned before the first release)
 
 ## Licence

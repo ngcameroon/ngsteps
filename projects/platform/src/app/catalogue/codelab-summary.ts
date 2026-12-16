@@ -15,9 +15,14 @@ export interface CodelabSummary {
   readonly author: string;
   readonly level: Level;
   readonly topics: readonly string[];
-  readonly durationMinutes: number;
+  /** How long each step takes. */
+  readonly stepMinutes: readonly number[];
   /** Major Angular version it was written for, if it contains Angular code. */
   readonly angularVersion?: number;
+}
+
+export function totalMinutes({ stepMinutes }: CodelabSummary): number {
+  return stepMinutes.reduce((sum, minutes) => sum + minutes, 0);
 }
 
 export interface CodelabFilter {
