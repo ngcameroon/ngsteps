@@ -38,22 +38,82 @@ describe('CodelabViewer navigation', () => {
   it('starts on the first step with the full remaining time', async () => {
     const { element } = await render(TWO_STEPS);
     expect(element.querySelector('h2')?.textContent).toBe('Intro');
-    expect(element.querySelector('header')?.textContent).toMatch(/Step 1 of 2 · 5 min\s+remaining/);
+    expect(element.querySelector('header')?.textContent).toMatch(/Step 1 of 2.*5 min remaining/);
   });
 
   it('moves between steps, focuses the new title and stops at the end', async () => {
     const { fixture, element } = await render(TWO_STEPS);
     document.body.append(element);
-    const [back, next] = element.querySelectorAll<HTMLButtonElement>('nav button');
+    const [back, next] = element.querySelectorAll<HTMLButtonElement>(
+      '[aria-label="Step navigation"] button',
+    );
     expect(back.disabled).toBe(true);
     next.click();
     await fixture.whenStable();
     const title = element.querySelector('h2');
     expect(title?.textContent).toBe('Build it');
     expect(document.activeElement).toBe(title);
-    expect(next.disabled).toBe(true);
     fixture.componentInstance.next();
     expect(fixture.componentInstance.step()).toBe(1);
+  });
+
+  it('lists the steps, marks finished ones and jumps to any of them', async () => {
+    const { fixture, element } = await render(TWO_STEPS);
+    const items = () => [...element.querySelectorAll<HTMLButtonElement>('cl-step-list li button')];
+    expect(items().map((b) => b.getAttribute('aria-current'))).toEqual(['step', null]);
+    expect(element.querySelector('progress')?.value).toBe(0);
+
+    fixture.componentInstance.next();
+    await fixture.whenStable();
+    expect(items().map((b) => b.getAttribute('aria-current'))).toEqual([null, 'step']);
+    expect(items()[0].textContent).toContain('(done)');
+    expect(element.querySelector('progress')?.value).toBe(1);
+
+    items()[0].click();
+    await fixture.whenStable();
+    expect(element.querySelector('h2')?.textContent).toBe('Intro');
+  });
+
+  it('opens and closes the step panel used on narrow screens', async () => {
+    const { fixture, element } = await render(TWO_STEPS);
+    document.body.append(element);
+    const menu = element.querySelector<HTMLButtonElement>('.menu')!;
+    const expanded = () => menu.getAttribute('aria-expanded');
+    menu.click();
+    await fixture.whenStable();
+    expect(expanded()).toBe('true');
+    expect(document.activeElement?.getAttribute('aria-current')).toBe('step');
+
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+    document.activeElement!.dispatchEvent(escape);
+    await fixture.whenStable();
+    expect(expanded()).toBe('false');
+    expect(document.activeElement).toBe(menu);
+
+    menu.click();
+    await fixture.whenStable();
+    element.querySelector<HTMLButtonElement>('.actions .primary')!.focus();
+    await fixture.whenStable();
+    expect(expanded()).toBe('false');
+  });
+
+  it('says what comes next', async () => {
+    const { element } = await render(TWO_STEPS);
+    expect(element.querySelector('.up-next')?.textContent).toBe('Up next: Build it');
+  });
+
+  it('finishes the codelab', async () => {
+    const { fixture, element } = await render(TWO_STEPS);
+    const finished = vi.fn();
+    fixture.componentInstance.finished.subscribe(finished);
+    fixture.componentInstance.next();
+    await fixture.whenStable();
+    const button = element.querySelector<HTMLButtonElement>('.primary')!;
+    expect(button.textContent).toBe('Finish');
+    button.click();
+    await fixture.whenStable();
+    expect(finished).toHaveBeenCalledOnce();
+    expect(element.querySelector('.finished')?.textContent).toContain('completed this codelab');
   });
 
   it('clamps an out-of-range step', async () => {
@@ -65,6 +125,37 @@ describe('CodelabViewer navigation', () => {
     const { element } = await render({ ...TWO_STEPS, steps: [] });
     expect(element.textContent).toContain('no steps');
   });
+});
+
+describe('CodelabViewer saved progress', () => {
+  const key = 'ngx-codelabs:progress:sample';
+  beforeEach(() => localStorage.clear());
+
+  it('resumes where the reader left off', async () => {
+    const first = await render(TWO_STEPS, { persistProgress: true });
+    first.fixture.componentInstance.next();
+    await first.fixture.whenStable();
+    first.fixture.destroy();
+
+    const { element } = await render(TWO_STEPS, { persistProgress: true });
+    expect(element.querySelector('h2')?.textContent).toBe('Build it');
+    expect(element.querySelector('progress')?.value).toBe(1);
+  });
+
+  it('stores nothing unless asked to', async () => {
+    await render(TWO_STEPS);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it.each(['not json', '{"step":"1","completed":[]}', '{"step":7,"completed":[9]}'])(
+    'copes with the saved value %s',
+    async (value) => {
+      localStorage.setItem(key, value);
+      const { element } = await render(TWO_STEPS, { persistProgress: true });
+      expect(element.querySelector('h2')?.textContent).toBe('Intro');
+      expect(element.querySelector('progress')?.value).toBe(0);
+    },
+  );
 });
 
 describe('CodelabViewer content', () => {

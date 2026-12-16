@@ -1,0 +1,77 @@
+<header>
+  @if (steps().length > 0) {
+    <button
+      #menuButton
+      type="button"
+      class="menu"
+      aria-label="Steps"
+      [attr.aria-expanded]="panelOpen()"
+      (click)="openPanel()"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" />
+      </svg>
+    </button>
+  }
+  <h1>{{ codelab().title }}</h1>
+  @if (steps().length > 0) {
+    <p>
+      <span>Step {{ stepIndex() + 1 }} of {{ steps().length }}</span>
+      <span class="time">{{ remainingMinutes() }} min remaining</span>
+    </p>
+    <progress
+      aria-label="Steps completed"
+      [max]="steps().length"
+      [value]="completedCount()"
+    ></progress>
+  }
+</header>
+
+@if (currentStep(); as step) {
+  <div class="body">
+    <div class="backdrop" [class.open]="panelOpen()" (click)="closePanel()"></div>
+    <cl-step-list
+      #panel
+      [class.open]="panelOpen()"
+      [steps]="steps()"
+      [current]="stepIndex()"
+      [completed]="completed()"
+      (selected)="goTo($event)"
+      (keydown.escape)="closePanel()"
+      (focusout)="onPanelFocusOut($event)"
+    />
+
+    <!-- Focusable, so that it can be scrolled with the keyboard. -->
+    <section #lesson tabindex="0" aria-labelledby="cl-step-title">
+      <div class="lesson">
+        <h2 #stepTitle id="cl-step-title" tabindex="-1">{{ step.title }}</h2>
+        <cl-codelab-content
+          [nodes]="step.content"
+          [environment]="environment()"
+          [assetBaseUrl]="assetBaseUrl()"
+        />
+        <p class="finished" role="status">
+          @if (isLast() && completed().has(step.index)) {
+            {{
+              completedCount() === steps().length
+                ? 'You have completed this codelab.'
+                : 'Last step done. Some earlier steps are not marked as done yet.'
+            }}
+          }
+        </p>
+      </div>
+    </section>
+
+    <nav class="actions" aria-label="Step navigation">
+      <button type="button" (click)="previous()" [disabled]="isFirst()">Back</button>
+      @if (nextStep(); as following) {
+        <span class="up-next">Up next: {{ following.title }}</span>
+        <button type="button" class="primary" (click)="next()">Next</button>
+      } @else {
+        <button type="button" class="primary" (click)="finish()">Finish</button>
+      }
+    </nav>
+  </div>
+} @else {
+  <p class="empty">This codelab has no steps.</p>
+}

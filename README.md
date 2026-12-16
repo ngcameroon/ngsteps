@@ -31,20 +31,33 @@ The demo uses the built libraries, so build both before serving it.
 ## Usage
 
 ```ts
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { parseCodelab } from '@ngx-codelabs/core';
-import { CodelabViewer } from '@ngx-codelabs/viewer';
+import { CodelabViewer, StepQueryParam } from '@ngx-codelabs/viewer';
 
 @Component({
   selector: 'app-lab',
-  imports: [CodelabViewer],
-  template: `<cl-codelab-viewer [codelab]="codelab" [(step)]="step" assetBaseUrl="/codelabs/my-lab" />`,
+  imports: [CodelabViewer, StepQueryParam],
+  template: `
+    <cl-codelab-viewer
+      [codelab]="codelab"
+      assetBaseUrl="/codelabs/my-lab"
+      stepQueryParam
+      persistProgress
+    />
+  `,
 })
 export class Lab {
   codelab = parseCodelab(markdown);
-  step = signal(0);
 }
 ```
+
+- `stepQueryParam` (optional) keeps the step in the URL as `?step=2`. Needs the Angular router.
+- `persistProgress` (optional) remembers the reader's place and finished steps in `localStorage`.
+  Provide your own `ProgressStore` to save them elsewhere.
+
+The viewer fills the window. To put it under your own header, give its container a height and set
+`--cl-height: 100%` on it.
 
 Colours and fonts can be changed with CSS custom properties such as `--cl-primary`; see
 [codelab-viewer.css](projects/ngx-codelabs/viewer/src/lib/codelab-viewer.css) for the full list.

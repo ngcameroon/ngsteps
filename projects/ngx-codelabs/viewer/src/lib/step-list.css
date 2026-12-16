@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  overflow-y: auto;
+  /* Reaching the end of the list must not start scrolling whatever is behind it. */
+  overscroll-behavior: contain;
+}
+
+ol {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--_border);
+  border-radius: 0.5rem;
+  background: var(--_background);
+  color: var(--_text);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--_primary);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--_primary);
+  outline-offset: 2px;
+}
+
+button[aria-current] {
+  border-color: var(--_primary);
+  box-shadow: inset 0.25rem 0 0 var(--_primary);
+  font-weight: 600;
+}
+
+.marker {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--_muted);
+  border-radius: 50%;
+  color: var(--_muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+[aria-current] .marker,
+.done .marker {
+  border-color: var(--_primary);
+  background: var(--_primary);
+  color: var(--_on-primary);
+  font-weight: 700;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.duration {
+  flex: none;
+  color: var(--_muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
