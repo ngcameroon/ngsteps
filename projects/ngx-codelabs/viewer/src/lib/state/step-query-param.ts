@@ -1,7 +1,7 @@
 import { Directive, computed, effect, inject, input, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CodelabViewer } from './codelab-viewer';
+import { CodelabViewer } from '../viewer/codelab-viewer';
 
 /**
  * Keeps the viewer's step in a query parameter, counting from 1: `?step=2`. This makes

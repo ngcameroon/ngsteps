@@ -7,7 +7,7 @@ import {
 } from '@ngx-codelabs/core';
 import axe from 'axe-core';
 import { CodelabViewer } from './codelab-viewer';
-import { IFRAME_ALLOWLIST } from './urls';
+import { IFRAME_ALLOWLIST } from '../content/urls';
 
 const TWO_STEPS = parseCodelab(
   'id: sample\n\n# Sample codelab\n\n## Intro\nDuration: 2\n\n## Build it\nDuration: 3\n',

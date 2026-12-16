@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import type { CodelabNode, InfoboxNode, TableCell, TableNode } from '@ngx-codelabs/core';
-import { CodeBlock } from './code-block';
+import { CodeBlock } from '../code/code-block';
 import { LessonImage } from './lesson-image';
 import { Survey } from './survey';
 import { resolveAsset, safeIframeUrl, youTubeEmbedUrl } from './urls';

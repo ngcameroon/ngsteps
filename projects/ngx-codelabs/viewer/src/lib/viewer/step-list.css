@@ -6,23 +6,26 @@
 }
 
 ol {
+  --_gap: 0.625rem;
+
   display: grid;
-  gap: 0.625rem;
+  gap: var(--_gap);
   margin: 0;
   padding: 1rem;
   list-style: none;
 }
 
 button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
   min-height: 3.25rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--_border);
+  border: 1px solid transparent;
   border-radius: 0.5rem;
-  background: var(--_background);
+  background: transparent;
   color: var(--_text);
   font: inherit;
   font-size: 0.9375rem;
@@ -32,7 +35,7 @@ button {
 }
 
 button:hover {
-  border-color: var(--_primary);
+  background: var(--_surface);
 }
 
 button:focus-visible {
@@ -41,19 +44,53 @@ button:focus-visible {
 }
 
 button[aria-current] {
-  border-color: var(--_primary);
-  box-shadow: inset 0.25rem 0 0 var(--_primary);
-  font-weight: 600;
+  background: var(--_selected);
+  font-weight: 700;
+}
+
+/*
+ * The path. Each step draws the line above and below its marker, up to the middle of the gap, and
+ * the line is filled in behind a finished step.
+ */
+button::before,
+button::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(0.75rem + 0.875rem - 1px);
+  width: 2px;
+  background: var(--_border);
+  pointer-events: none;
+}
+
+button::before {
+  inset-block: calc(var(--_gap) / -2 - 1px) 50%;
+}
+
+button::after {
+  inset-block: 50% calc(var(--_gap) / -2 - 1px);
+}
+
+li:first-child > button::before,
+li:last-child > button::after {
+  display: none;
+}
+
+.done::after,
+li:has(.done) + li > button::before {
+  background: var(--_primary);
 }
 
 .marker {
+  position: relative;
+  z-index: 1;
   display: grid;
   flex: none;
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 1px solid var(--_muted);
+  border: 2px solid var(--_muted);
   border-radius: 50%;
+  background: var(--_panel);
   color: var(--_muted);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -79,6 +116,14 @@ button[aria-current] {
   color: var(--_muted);
   font-size: 0.8125rem;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Background colours are removed here, so the current step needs its border. */
+@media (forced-colors: active) {
+  button[aria-current] {
+    border-color: Highlight;
+  }
 }
 
 .visually-hidden {

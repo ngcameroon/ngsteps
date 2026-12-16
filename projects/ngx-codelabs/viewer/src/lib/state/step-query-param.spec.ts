@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { parseCodelab } from '@ngx-codelabs/core';
-import { CodelabViewer } from './codelab-viewer';
+import { CodelabViewer } from '../viewer/codelab-viewer';
 import { ProgressStore } from './progress-store';
 import { StepQueryParam } from './step-query-param';
 

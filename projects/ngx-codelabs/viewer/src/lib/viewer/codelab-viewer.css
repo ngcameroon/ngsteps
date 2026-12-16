@@ -6,15 +6,69 @@
  * `--cl-height: 100%`.
  */
 :host {
-  /* Private aliases, inherited by the content components. Override the --cl-* names. */
-  --_text: var(--cl-text, light-dark(#1f2430, #e6e8ee));
-  --_muted: var(--cl-muted, light-dark(#545c6b, #a9b1c0));
-  --_background: var(--cl-background, light-dark(#ffffff, #14171d));
-  --_surface: var(--cl-surface, light-dark(#eff1f5, #252a34));
-  --_panel: var(--cl-panel, light-dark(#f6f7f9, #1a1e26));
-  --_border: var(--cl-border, light-dark(#c9ced8, #3d4452));
-  --_primary: var(--cl-primary, light-dark(#1a56c4, #8fb5ff));
-  --_on-primary: var(--cl-on-primary, light-dark(#ffffff, #0d1b36));
+  /*
+   * Private aliases, inherited by the content components. Override the --cl-* names.
+   *
+   * Every other shade takes its hue from the primary colour, so setting --cl-primary (and
+   * --cl-on-primary, if white or near-black text does not suit it) recolours the whole viewer.
+   */
+  --_primary: var(--cl-primary, light-dark(#000000, #ffffff));
+  --_on-primary: var(--cl-on-primary, light-dark(#ffffff, #000000));
+  --_text: var(
+    --cl-text,
+    light-dark(
+      oklch(from var(--_primary) 0.2 min(c, 0.025) h),
+      oklch(from var(--_primary) 0.93 min(c, 0.01) h)
+    )
+  );
+  --_muted: var(
+    --cl-muted,
+    light-dark(
+      oklch(from var(--_primary) 0.47 min(c, 0.025) h),
+      oklch(from var(--_primary) 0.76 min(c, 0.02) h)
+    )
+  );
+  --_background: var(
+    --cl-background,
+    light-dark(#ffffff, oklch(from var(--_primary) 0.17 min(c, 0.014) h))
+  );
+  --_surface: var(
+    --cl-surface,
+    light-dark(
+      oklch(from var(--_primary) 0.955 min(c, 0.01) h),
+      oklch(from var(--_primary) 0.29 min(c, 0.02) h)
+    )
+  );
+  --_panel: var(
+    --cl-panel,
+    light-dark(
+      oklch(from var(--_primary) 0.98 min(c, 0.006) h),
+      oklch(from var(--_primary) 0.205 min(c, 0.017) h)
+    )
+  );
+  --_selected: var(
+    --cl-selected,
+    light-dark(
+      oklch(from var(--_primary) 0.935 min(c, 0.026) h),
+      oklch(from var(--_primary) 0.32 min(c, 0.06) h)
+    )
+  );
+  --_border: var(
+    --cl-border,
+    light-dark(
+      oklch(from var(--_primary) 0.87 min(c, 0.015) h),
+      oklch(from var(--_primary) 0.38 min(c, 0.025) h)
+    )
+  );
+  --_bar: var(
+    --cl-bar,
+    light-dark(
+      oklch(from var(--_primary) 0.2 min(c, 0.1) h),
+      oklch(from var(--_primary) 0.24 min(c, 0.075) h)
+    )
+  );
+  --_on-bar: var(--cl-on-bar, #ffffff);
+  --_bar-progress: var(--cl-bar-progress, oklch(from var(--_primary) 0.86 min(c, 0.16) h));
   --_tip: var(--cl-tip, light-dark(#17653a, #7fd6a2));
   --_tip-surface: var(--cl-tip-surface, light-dark(#e8f6ed, #16291e));
   --_warning: var(--cl-warning, light-dark(#8f3f00, #ffb77a));
@@ -39,7 +93,8 @@ header {
   gap: 0.75rem;
   min-height: 4rem;
   padding: 0.5rem 1rem;
-  border-block-end: 1px solid var(--_border);
+  background: var(--_bar);
+  color: var(--_on-bar);
 }
 
 h1 {
@@ -48,7 +103,8 @@ h1 {
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
   line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -59,8 +115,8 @@ header p {
   flex: none;
   gap: 1.25rem;
   margin: 0;
-  color: var(--_muted);
   font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .time {
@@ -69,9 +125,9 @@ header p {
 
 progress {
   position: absolute;
-  inset: auto 0 -1px;
+  inset: auto 0 0;
   width: 100%;
-  height: 3px;
+  height: 4px;
   border: 0;
   background: transparent;
   appearance: none;
@@ -82,11 +138,11 @@ progress::-webkit-progress-bar {
 }
 
 progress::-webkit-progress-value {
-  background: var(--_primary);
+  background: var(--_bar-progress);
 }
 
 progress::-moz-progress-bar {
-  background: var(--_primary);
+  background: var(--_bar-progress);
 }
 
 /* Frame. Narrow first: the step list slides in over the lesson. */
@@ -149,8 +205,11 @@ section {
 
 h2 {
   margin: 0 0 1.25rem;
-  font-size: 2rem;
-  line-height: 1.2;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* Focused by script on step change, not reachable with Tab. */
@@ -195,8 +254,8 @@ button {
   flex: none;
   min-height: 2.75rem;
   padding: 0.5rem 1.5rem;
-  border: 1px solid var(--_primary);
-  border-radius: 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--_primary);
   font: inherit;
@@ -204,9 +263,18 @@ button {
   cursor: pointer;
 }
 
-.primary {
+button:hover:not(:disabled) {
+  background: var(--_selected);
+}
+
+.primary,
+.primary:hover:not(:disabled) {
   background: var(--_primary);
   color: var(--_on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--_primary) 85%, var(--_background));
 }
 
 button:disabled {
@@ -223,9 +291,17 @@ button:disabled {
   color: inherit;
 }
 
+.menu:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.15);
+}
+
 button:focus-visible {
   outline: 2px solid var(--_primary);
   outline-offset: 2px;
+}
+
+.menu:focus-visible {
+  outline-color: currentColor;
 }
 
 section:focus-visible {
@@ -284,6 +360,11 @@ section:focus-visible {
 }
 
 @media print {
+  header {
+    background: none;
+    color: inherit;
+  }
+
   :host,
   .body {
     display: block;

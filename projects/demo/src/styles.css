@@ -1,5 +1,11 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';
+
 :root {
   color-scheme: light dark;
+  --cl-font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --cl-code-font: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Consolas, monospace;
 }
 
 *,
@@ -10,7 +16,7 @@
 
 body {
   margin: 0;
-  background: light-dark(#ffffff, #14171d);
-  color: light-dark(#1f2430, #e6e8ee);
-  font-family: system-ui, sans-serif;
+  background: light-dark(#ffffff, #0f0f0f);
+  color: light-dark(#161616, #e8e8e8);
+  font-family: var(--cl-font);
 }

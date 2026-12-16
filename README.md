@@ -59,8 +59,25 @@ export class Lab {
 The viewer fills the window. To put it under your own header, give its container a height and set
 `--cl-height: 100%` on it.
 
-Colours and fonts can be changed with CSS custom properties such as `--cl-primary`; see
-[codelab-viewer.css](projects/ngx-codelabs/viewer/src/lib/codelab-viewer.css) for the full list.
+### Colours and fonts
+
+The viewer is black and white by default. Every shade follows one colour, so this is usually all
+you need to match your brand:
+
+```css
+:root {
+  color-scheme: light dark;
+  --cl-primary: light-dark(#1a56c4, #8fb5ff);
+  --cl-on-primary: light-dark(#ffffff, #0d1b36); /* text on buttons */
+  --cl-font: 'Your Font', sans-serif;
+  --cl-code-font: 'Your Code Font', monospace;
+}
+```
+
+Pick a primary colour that is readable as text on the page background. The viewer downloads no
+fonts and uses the system font by default; the demo uses
+[Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/). Single shades can be changed
+too; see [codelab-viewer.css](projects/ngx-codelabs/viewer/src/lib/viewer/codelab-viewer.css) for the list.
 
 ### Code blocks
 
@@ -77,7 +94,7 @@ has code. Provide your own `CodeHighlighter` to use something else.
 ## Docs
 
 - [How claat's parser works](docs/claat-parser-map.md): the compatibility spec for `@ngx-codelabs/core`
-- [Feature: documentation side pane](docs/features/docs-side-pane.md) (deferred until after launch)
+- [Feature: documentation side pane](docs/features/docs-side-pane.md) (planned before the first release)
 
 ## Licence
 

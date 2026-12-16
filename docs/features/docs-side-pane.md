@@ -1,8 +1,8 @@
 # Feature: documentation side pane
 
-Status: **deferred until after launch** · ngx-codelabs extension (not in claat)
+Status: **planned, to be built before the first release** · ngx-codelabs extension (not in claat)
 
-> Decision (2026-12-12): build this only after the core product (parser + viewer + builder) is live and people are using it. Keep the design here; don't let it shape the v1 data model or scope.
+> Decision (2026-12-16): build this after the main parts and before the first release. This replaces the 2026-12-12 decision to wait until after launch.
 
 ## Goal
 

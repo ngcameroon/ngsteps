@@ -16,8 +16,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Codelab } from '@ngx-codelabs/core';
-import { CodelabContent, matchesEnvironment } from './codelab-content';
-import { ProgressStore } from './progress-store';
+import { CodelabContent, matchesEnvironment } from '../content/codelab-content';
+import { ProgressStore } from '../state/progress-store';
 import { StepList } from './step-list';
 
 /**

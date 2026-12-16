@@ -1,8 +1,17 @@
 :host {
-  --_code-background: var(--cl-code-background, light-dark(#ffffff, #10131a));
-  --_code-bar: var(--cl-code-bar, light-dark(#f2f4f7, #1c212b));
-  --_code-text: var(--cl-code-text, light-dark(#1f2430, #e8eaf0));
-  --_code-marked: var(--cl-code-marked, light-dark(#f0f5fe, #1b2a47));
+  --_code-background: var(
+    --cl-code-background,
+    light-dark(#ffffff, oklch(from var(--_primary) 0.13 min(c, 0.012) h))
+  );
+  --_code-bar: var(--cl-code-bar, var(--_surface));
+  --_code-text: var(--cl-code-text, var(--_text));
+  --_code-marked: var(
+    --cl-code-marked,
+    light-dark(
+      oklch(from var(--_primary) 0.97 min(c, 0.013) h),
+      oklch(from var(--_primary) 0.29 min(c, 0.05) h)
+    )
+  );
 
   display: block;
   margin-block: 1.25rem;
@@ -15,8 +24,11 @@
 
 /* Always dark, so that "type this" looks different from "write this in a file". */
 :host(.terminal) {
-  --_code-background: var(--cl-terminal-background, #161a22);
-  --_code-bar: var(--cl-terminal-bar, #232936);
+  --_code-background: var(
+    --cl-terminal-background,
+    oklch(from var(--_primary) 0.21 min(c, 0.03) h)
+  );
+  --_code-bar: var(--cl-terminal-bar, oklch(from var(--_primary) 0.29 min(c, 0.045) h));
   --_code-text: var(--cl-terminal-text, #e8eaf0);
 
   border-color: var(--_code-bar);

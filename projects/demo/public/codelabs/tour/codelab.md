@@ -23,7 +23,7 @@ This step is **plain Markdown** with *emphasis*, `inline code` and [a link](http
 1. Open the **Steps** panel.
 2. Pick any step, for example `Code`.
    - Finished steps have a tick.
-   - The current step has a blue edge.
+   - The current step is highlighted.
 3. Come back here.
 
 ![A step with code, shown in the viewer](img/viewer.png "Click a large screenshot to see it at full size.")

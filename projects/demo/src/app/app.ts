@@ -6,7 +6,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <nav aria-label="Codelabs">
-      <strong>ngx-codelabs demo</strong>
+      <strong>ngx-codelabs</strong>
       @for (lab of labs; track lab.path) {
         <a [routerLink]="lab.path" routerLinkActive="active" ariaCurrentWhenActive="page">
           {{ lab.label }}
