@@ -1,0 +1,30 @@
+[
+  {
+    "id": "signal-counter",
+    "title": "Build a counter with signals",
+    "summary": "Build a small counter and learn how Angular keeps the page up to date.",
+    "author": "ngSteps team",
+    "level": "beginner",
+    "topics": ["Signals"],
+    "durationMinutes": 18,
+    "angularVersion": 22
+  },
+  {
+    "id": "tour",
+    "title": "Feature tour",
+    "summary": "Every kind of content that a codelab can show.",
+    "author": "ngSteps team",
+    "level": "intermediate",
+    "topics": ["Writing codelabs"],
+    "durationMinutes": 7
+  },
+  {
+    "id": "claat-sample",
+    "title": "CodeLab to Create a CodeLab",
+    "summary": "Create a CodeLab Using Markdown",
+    "author": "Marc DiPasquale",
+    "level": "beginner",
+    "topics": ["Writing codelabs"],
+    "durationMinutes": 14
+  }
+]

@@ -71,25 +71,25 @@
         }
       }
     },
-    "demo": {
+    "platform": {
       "projectType": "application",
       "schematics": {},
-      "root": "projects/demo",
-      "sourceRoot": "projects/demo/src",
-      "prefix": "demo",
+      "root": "projects/platform",
+      "sourceRoot": "projects/platform/src",
+      "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/demo/src/main.ts",
-            "tsConfig": "projects/demo/tsconfig.app.json",
+            "browser": "projects/platform/src/main.ts",
+            "tsConfig": "projects/platform/tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/demo/public"
+                "input": "projects/platform/public"
               }
             ],
-            "styles": ["projects/demo/src/styles.css"]
+            "styles": ["projects/platform/src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -119,10 +119,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "demo:build:production"
+              "buildTarget": "platform:build:production"
             },
             "development": {
-              "buildTarget": "demo:build:development"
+              "buildTarget": "platform:build:development"
             }
           },
           "defaultConfiguration": "development"

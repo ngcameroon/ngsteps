@@ -59,6 +59,7 @@ h6 {
 
 a {
   color: var(--_primary);
+  text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
@@ -95,7 +96,7 @@ svg {
 }
 
 a:focus-visible,
-.table:focus-visible {
+.table-scroll:focus-visible {
   outline: 2px solid var(--_primary);
   outline-offset: 2px;
 }
@@ -111,7 +112,19 @@ code {
   box-decoration-break: clone;
 }
 
-/* Lists */
+/* Lists. The markers are set here because CSS resets such as Tailwind's remove them. */
+
+ul {
+  list-style: disc;
+}
+
+:where(li) ul {
+  list-style: circle;
+}
+
+ol {
+  list-style: decimal;
+}
 
 ul,
 ol {
@@ -196,7 +209,8 @@ ol > li::marker {
 
 /* Tables */
 
-.table {
+/* Not called "table", which is also a Tailwind class. */
+.table-scroll {
   margin-block: 1.5rem;
   overflow-x: auto;
   border: 1px solid var(--_border);

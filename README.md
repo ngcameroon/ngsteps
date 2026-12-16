@@ -10,7 +10,7 @@ A maintained, Angular-native successor to Google's archived [claat](https://gith
 |---|---|---|
 | `@ngx-codelabs/core` | `projects/ngx-codelabs/core` | claat-compatible Markdown parser and data model. Framework-agnostic. |
 | `@ngx-codelabs/viewer` | `projects/ngx-codelabs/viewer` | Angular components that render a codelab. |
-| `demo` | `projects/demo` | Demo and docs app (not published). |
+| `platform` | `projects/platform` | The learning platform: a searchable catalogue of codelabs. Uses the two packages above and [Spartan](https://spartan.ng). |
 
 A build-time compiler (`@ngx-codelabs/builder`) that turns `.md` files into JSON will be added later as a Node package.
 
@@ -23,10 +23,11 @@ npm install
 npx ng build @ngx-codelabs/core      # build a library into dist/
 npx ng build @ngx-codelabs/viewer
 npx ng test @ngx-codelabs/core       # Vitest
-npx ng serve demo
+npx ng serve platform
 ```
 
-The demo uses the built libraries, so build both before serving it.
+The platform uses the built libraries, so build both before serving it. See
+[docs/platform.md](docs/platform.md) for what it is and where it is going.
 
 ## Usage
 
@@ -75,7 +76,7 @@ you need to match your brand:
 ```
 
 Pick a primary colour that is readable as text on the page background. The viewer downloads no
-fonts and uses the system font by default; the demo uses
+fonts and uses the system font by default; the platform uses
 [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/). Single shades can be changed
 too; see [codelab-viewer.css](projects/ngx-codelabs/viewer/src/lib/viewer/codelab-viewer.css) for the list.
 

@@ -60,15 +60,9 @@
       oklch(from var(--_primary) 0.38 min(c, 0.025) h)
     )
   );
-  --_bar: var(
-    --cl-bar,
-    light-dark(
-      oklch(from var(--_primary) 0.2 min(c, 0.1) h),
-      oklch(from var(--_primary) 0.24 min(c, 0.075) h)
-    )
-  );
-  --_on-bar: var(--cl-on-bar, #ffffff);
-  --_bar-progress: var(--cl-bar-progress, oklch(from var(--_primary) 0.86 min(c, 0.16) h));
+  --_bar: var(--cl-bar, var(--_background));
+  --_on-bar: var(--cl-on-bar, var(--_text));
+  --_bar-progress: var(--cl-bar-progress, var(--_primary));
   --_tip: var(--cl-tip, light-dark(#17653a, #7fd6a2));
   --_tip-surface: var(--cl-tip-surface, light-dark(#e8f6ed, #16291e));
   --_warning: var(--cl-warning, light-dark(#8f3f00, #ffb77a));
@@ -93,6 +87,7 @@ header {
   gap: 0.75rem;
   min-height: 4rem;
   padding: 0.5rem 1rem;
+  border-block-end: 1px solid var(--_border);
   background: var(--_bar);
   color: var(--_on-bar);
 }
@@ -125,9 +120,9 @@ header p {
 
 progress {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0 -1px;
   width: 100%;
-  height: 4px;
+  height: 3px;
   border: 0;
   background: transparent;
   appearance: none;
@@ -292,7 +287,7 @@ button:disabled {
 }
 
 .menu:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.15);
+  background: rgb(128 128 128 / 0.2);
 }
 
 button:focus-visible {

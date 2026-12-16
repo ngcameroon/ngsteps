@@ -1,11 +1,16 @@
-/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
-/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
 {
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
       "@ngx-codelabs/core": ["./dist/ngx-codelabs/core"],
-      "@ngx-codelabs/viewer": ["./dist/ngx-codelabs/viewer"]
+      "@ngx-codelabs/viewer": ["./dist/ngx-codelabs/viewer"],
+      "@spartan-ng/helm/button": ["./projects/platform/ui/button/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./projects/platform/ui/utils/src/index.ts"],
+      "@spartan-ng/helm/badge": ["./projects/platform/ui/badge/src/index.ts"],
+      "@spartan-ng/helm/input": ["./projects/platform/ui/input/src/index.ts"],
+      "@spartan-ng/helm/card": ["./projects/platform/ui/card/src/index.ts"],
+      "@spartan-ng/helm/label": ["./projects/platform/ui/label/src/index.ts"],
+      "@spartan-ng/helm/native-select": ["./projects/platform/ui/native-select/src/index.ts"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
@@ -38,10 +43,10 @@
       "path": "./projects/ngx-codelabs/viewer/tsconfig.spec.json"
     },
     {
-      "path": "./projects/demo/tsconfig.app.json"
+      "path": "./projects/platform/tsconfig.app.json"
     },
     {
-      "path": "./projects/demo/tsconfig.spec.json"
+      "path": "./projects/platform/tsconfig.spec.json"
     }
   ]
 }
