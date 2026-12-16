@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #14171d);
+  color: light-dark(#1f2430, #e6e8ee);
+  font-family: system-ui, sans-serif;
+}

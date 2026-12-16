@@ -3,3 +3,4 @@
  */
 
 export * from './lib/codelab-viewer';
+export { CodelabContent } from './lib/codelab-content';

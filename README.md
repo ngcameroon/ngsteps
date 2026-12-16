@@ -26,6 +26,29 @@ npx ng test @ngx-codelabs/core       # Vitest
 npx ng serve demo
 ```
 
+The demo uses the built libraries, so build both before serving it.
+
+## Usage
+
+```ts
+import { Component, signal } from '@angular/core';
+import { parseCodelab } from '@ngx-codelabs/core';
+import { CodelabViewer } from '@ngx-codelabs/viewer';
+
+@Component({
+  selector: 'app-lab',
+  imports: [CodelabViewer],
+  template: `<cl-codelab-viewer [codelab]="codelab" [(step)]="step" assetBaseUrl="/codelabs/my-lab" />`,
+})
+export class Lab {
+  codelab = parseCodelab(markdown);
+  step = signal(0);
+}
+```
+
+Colours and fonts can be changed with CSS custom properties such as `--cl-primary`; see
+[codelab-viewer.css](projects/ngx-codelabs/viewer/src/lib/codelab-viewer.css) for the full list.
+
 ## Docs
 
 - [How claat's parser works](docs/claat-parser-map.md): the compatibility spec for `@ngx-codelabs/core`

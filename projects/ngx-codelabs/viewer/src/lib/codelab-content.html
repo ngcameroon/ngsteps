@@ -1,0 +1,174 @@
+@for (node of visibleNodes(); track node) {
+  @switch (node.type) {
+    @case ('text') {
+      <!-- Bound rather than interpolated, so template formatting cannot add spaces. -->
+      <ng-template #value>
+        @if (node.code) {
+          <code [textContent]="node.value"></code>
+        } @else {
+          <span [textContent]="node.value"></span>
+        }
+      </ng-template>
+      @if (node.bold && node.italic) {
+        <strong
+          ><em><ng-container [ngTemplateOutlet]="value" /></em
+        ></strong>
+      } @else if (node.bold) {
+        <strong><ng-container [ngTemplateOutlet]="value" /></strong>
+      } @else if (node.italic) {
+        <em><ng-container [ngTemplateOutlet]="value" /></em>
+      } @else {
+        <ng-container [ngTemplateOutlet]="value" />
+      }
+    }
+    @case ('paragraph') {
+      <p [class.images]="node.imagesOnly">
+        <cl-codelab-content
+          [nodes]="node.children"
+          [environment]="environment()"
+          [assetBaseUrl]="assetBaseUrl()"
+        />
+      </p>
+    }
+    @case ('link') {
+      <a [href]="node.href" [attr.name]="node.name" [attr.target]="node.target" rel="noopener">
+        <cl-codelab-content
+          [nodes]="node.children"
+          [environment]="environment()"
+          [assetBaseUrl]="assetBaseUrl()"
+        />
+      </a>
+    }
+    @case ('button') {
+      <a class="button" [href]="node.href" target="_blank" rel="noopener">
+        @if (node.download) {
+          <span aria-hidden="true">⤓</span>
+        }
+        <span>
+          <cl-codelab-content
+            [nodes]="node.children"
+            [environment]="environment()"
+            [assetBaseUrl]="assetBaseUrl()"
+          />
+        </span>
+      </a>
+    }
+    @case ('image') {
+      <img
+        loading="lazy"
+        [src]="asset(node.src)"
+        [alt]="node.alt ?? ''"
+        [attr.title]="node.title"
+        [style.width.px]="node.widthPx"
+      />
+    }
+    @case ('code') {
+      <cl-code-block [node]="node" />
+    }
+    @case ('header') {
+      <ng-template #heading>
+        <cl-codelab-content
+          [nodes]="node.children"
+          [environment]="environment()"
+          [assetBaseUrl]="assetBaseUrl()"
+        />
+      </ng-template>
+      @switch (headingLevels().get(node)) {
+        @case (3) {
+          <h3><ng-container [ngTemplateOutlet]="heading" /></h3>
+        }
+        @case (4) {
+          <h4><ng-container [ngTemplateOutlet]="heading" /></h4>
+        }
+        @case (5) {
+          <h5><ng-container [ngTemplateOutlet]="heading" /></h5>
+        }
+        @case (6) {
+          <h6><ng-container [ngTemplateOutlet]="heading" /></h6>
+        }
+      }
+    }
+    @case ('list') {
+      <ng-template #items>
+        @for (item of node.items; track $index) {
+          <li>
+            <cl-codelab-content
+              [nodes]="item"
+              [environment]="environment()"
+              [assetBaseUrl]="assetBaseUrl()"
+            />
+          </li>
+        }
+      </ng-template>
+      @if (node.ordered) {
+        <ol [class]="node.variant" [attr.type]="node.listType" [attr.start]="node.start">
+          <ng-container [ngTemplateOutlet]="items" />
+        </ol>
+      } @else {
+        <ul [class]="node.variant">
+          <ng-container [ngTemplateOutlet]="items" />
+        </ul>
+      }
+    }
+    @case ('infobox') {
+      <div role="note" class="infobox" [class.negative]="node.kind === 'negative'">
+        <strong class="infobox-label">{{ node.kind === 'negative' ? 'Warning' : 'Tip' }}</strong>
+        <cl-codelab-content
+          [nodes]="node.children"
+          [environment]="environment()"
+          [assetBaseUrl]="assetBaseUrl()"
+        />
+      </div>
+    }
+    @case ('table') {
+      <div class="table" role="group" aria-label="Table" tabindex="0">
+        <table>
+          @for (row of node.rows; track $index) {
+            <tr>
+              @for (cell of row; track $index) {
+                <ng-template #cellContent>
+                  <cl-codelab-content
+                    [nodes]="cell.children"
+                    [environment]="environment()"
+                    [assetBaseUrl]="assetBaseUrl()"
+                  />
+                </ng-template>
+                @if (cell.header) {
+                  <th [attr.colspan]="cell.colspan" [attr.rowspan]="cell.rowspan">
+                    <ng-container [ngTemplateOutlet]="cellContent" />
+                  </th>
+                } @else {
+                  <td [attr.colspan]="cell.colspan" [attr.rowspan]="cell.rowspan">
+                    <ng-container [ngTemplateOutlet]="cellContent" />
+                  </td>
+                }
+              }
+            </tr>
+          }
+        </table>
+      </div>
+    }
+    @case ('survey') {
+      <cl-survey [node]="node" />
+    }
+    @case ('youtube') {
+      @if (youTubeUrl(node.videoId); as url) {
+        <iframe
+          class="video"
+          title="YouTube video"
+          loading="lazy"
+          allowfullscreen
+          [src]="url"
+        ></iframe>
+      }
+    }
+    @case ('iframe') {
+      @if (iframeUrl(node.url); as url) {
+        <iframe title="Embedded page" loading="lazy" [src]="url"></iframe>
+      }
+    }
+    @case ('import') {
+      <p class="missing">Imported file not loaded: {{ node.url }}</p>
+    }
+  }
+}

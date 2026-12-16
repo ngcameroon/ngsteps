@@ -1,50 +1,186 @@
 import { TestBed } from '@angular/core/testing';
-import type { Codelab } from '@ngx-codelabs/core';
+import {
+  type Codelab,
+  type CodelabNode,
+  IFRAME_ALLOWLIST as CORE_IFRAME_ALLOWLIST,
+  parseCodelab,
+} from '@ngx-codelabs/core';
+import axe from 'axe-core';
 import { CodelabViewer } from './codelab-viewer';
+import { IFRAME_ALLOWLIST } from './urls';
 
-const codelab: Codelab = {
-  id: 'sample',
-  title: 'Sample codelab',
-  summary: '',
-  categories: [],
-  tags: [],
-  status: ['draft'],
-  durationMinutes: 5,
-  extra: {},
-  steps: [
-    { index: 0, title: 'Intro', durationMinutes: 2, tags: [], content: [] },
-    { index: 1, title: 'Build it', durationMinutes: 3, tags: [], content: [] },
-  ],
-};
+const TWO_STEPS = parseCodelab(
+  'id: sample\n\n# Sample codelab\n\n## Intro\nDuration: 2\n\n## Build it\nDuration: 3\n',
+);
 
-describe('CodelabViewer', () => {
-  async function render() {
-    const fixture = TestBed.createComponent(CodelabViewer);
-    fixture.componentRef.setInput('codelab', codelab);
-    await fixture.whenStable();
-    return fixture;
-  }
+async function render(codelab: Codelab, inputs: Record<string, unknown> = {}) {
+  const fixture = TestBed.createComponent(CodelabViewer);
+  fixture.componentRef.setInput('codelab', codelab);
+  for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+  await fixture.whenStable();
+  return { fixture, element: fixture.nativeElement as HTMLElement };
+}
 
+/** Renders `markdown` as a single step and returns the step's section. */
+async function renderStep(markdown: string, inputs?: Record<string, unknown>) {
+  const codelab = parseCodelab(`id: x\n\n# Title\n\n## Step\n\n${markdown}`);
+  const { element } = await render(codelab, inputs);
+  return element.querySelector('section')!;
+}
+
+async function renderNodes(content: CodelabNode[]) {
+  const step = { index: 0, title: 'Step', durationMinutes: 0, tags: [], content };
+  const { element } = await render({ ...TWO_STEPS, steps: [step] });
+  return element.querySelector('section')!;
+}
+
+describe('CodelabViewer navigation', () => {
   it('starts on the first step with the full remaining time', async () => {
-    const el: HTMLElement = (await render()).nativeElement;
-    expect(el.querySelector('h2')?.textContent).toBe('Intro');
-    expect(el.textContent).toContain('5 min remaining');
+    const { element } = await render(TWO_STEPS);
+    expect(element.querySelector('h2')?.textContent).toBe('Intro');
+    expect(element.querySelector('header')?.textContent).toMatch(/Step 1 of 2 · 5 min\s+remaining/);
   });
 
-  it('moves to the next step and updates the remaining time', async () => {
-    const fixture = await render();
-    fixture.componentInstance.next();
+  it('moves between steps, focuses the new title and stops at the end', async () => {
+    const { fixture, element } = await render(TWO_STEPS);
+    document.body.append(element);
+    const [back, next] = element.querySelectorAll<HTMLButtonElement>('nav button');
+    expect(back.disabled).toBe(true);
+    next.click();
     await fixture.whenStable();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('h2')?.textContent).toBe('Build it');
-    expect(el.textContent).toContain('3 min remaining');
+    const title = element.querySelector('h2');
+    expect(title?.textContent).toBe('Build it');
+    expect(document.activeElement).toBe(title);
+    expect(next.disabled).toBe(true);
+    fixture.componentInstance.next();
+    expect(fixture.componentInstance.step()).toBe(1);
   });
 
-  it('does not go past the last step', async () => {
-    const fixture = await render();
-    fixture.componentInstance.next();
-    fixture.componentInstance.next();
-    await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('h2')?.textContent).toBe('Build it');
+  it('clamps an out-of-range step', async () => {
+    const { element } = await render(TWO_STEPS, { step: 99 });
+    expect(element.querySelector('h2')?.textContent).toBe('Build it');
+  });
+
+  it('handles a codelab without steps', async () => {
+    const { element } = await render({ ...TWO_STEPS, steps: [] });
+    expect(element.textContent).toContain('no steps');
+  });
+});
+
+describe('CodelabViewer content', () => {
+  it('renders inline text without adding or losing spaces', async () => {
+    const section = await renderStep('a **b**, *c* ***d*** `e`. [f](https://x.dev)!');
+    const p = section.querySelector('p')!;
+    expect(p.textContent).toBe('a b, c d e. f!');
+    expect(p.querySelector('strong em')?.textContent?.trim()).toBe('d');
+    expect(p.querySelector('code')?.textContent).toBe('e');
+    expect(p.querySelector('a')?.getAttribute('href')).toBe('https://x.dev');
+  });
+
+  it('keeps code exactly as written', async () => {
+    const section = await renderStep('```ts\nif (a) {\n  b("{{ c }}");\n}\n```');
+    expect(section.querySelector('pre')?.textContent).toBe('if (a) {\n  b("{{ c }}");\n}\n');
+  });
+
+  it('copies code and reports the result', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    try {
+      const section = await renderStep('```\nnpm i\n```');
+      section.querySelector('button')!.click();
+      await vi.waitFor(() =>
+        expect(section.querySelector('[role=status]')?.textContent).toBe('Copied'),
+      );
+      expect(writeText).toHaveBeenCalledWith('npm i\n');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('nests headings under the step title', async () => {
+    const section = await renderStep('### A\n\n#### B');
+    expect(section.querySelector('h3')?.textContent).toBe('A');
+    expect(section.querySelector('h4')?.textContent).toBe('B');
+  });
+
+  it('closes gaps in heading levels', async () => {
+    const section = await renderStep('#### A\n\n###### B\n\n#### C\n\n### D');
+    const tags = [...section.querySelectorAll('h3, h4, h5, h6')].map((h) => h.tagName);
+    expect(tags).toEqual(['H3', 'H4', 'H3', 'H3']);
+  });
+
+  it('renders lists, infoboxes and tables', async () => {
+    const section = await renderStep(
+      "### What you'll learn\n- one\n\ntext\n\n3. three\n\nNegative\n: careful\n\n| A |\n|---|\n| 1 |",
+    );
+    expect(section.querySelector('ul.checklist > li')?.textContent).toBe('one');
+    expect(section.querySelector('ol')?.getAttribute('start')).toBe('3');
+    expect(section.querySelector('.infobox.negative')?.textContent).toMatch(/Warning\s*careful/);
+    expect(section.querySelector('th')?.textContent).toBe('A');
+    expect(section.querySelector('td')?.textContent).toBe('1');
+  });
+
+  it('resolves relative images only', async () => {
+    const section = await renderStep('![a](img/a.png) ![b](https://x.dev/b.png)', {
+      assetBaseUrl: '/labs/one/',
+    });
+    const sources = [...section.querySelectorAll('img')].map((img) => img.getAttribute('src'));
+    expect(sources).toEqual(['/labs/one/img/a.png', 'https://x.dev/b.png']);
+  });
+
+  it('hides content for other environments', async () => {
+    const markdown =
+      '### A\n\nEnvironment: kiosk\n\nkiosk only\n\n### B\n\nEnvironment: web\n\nweb only';
+    expect((await renderStep(markdown, { environment: 'web' })).textContent).not.toContain('kiosk');
+    expect((await renderStep(markdown)).textContent).toContain('kiosk only');
+  });
+});
+
+describe('CodelabViewer security', () => {
+  it('uses the same iframe allowlist as the parser', () => {
+    expect(IFRAME_ALLOWLIST).toEqual(CORE_IFRAME_ALLOWLIST);
+  });
+
+  it('embeds only allowed pages, even from hand-made JSON', async () => {
+    const section = await renderNodes([
+      { type: 'iframe', url: 'https://stackblitz.com/edit/a' },
+      { type: 'iframe', url: 'https://evil.example/' },
+      { type: 'iframe', url: 'javascript:alert(1)' },
+      { type: 'youtube', videoId: 'abc-1' },
+      { type: 'youtube', videoId: '../evil?x' },
+    ]);
+    const sources = [...section.querySelectorAll('iframe')].map((f) => f.getAttribute('src'));
+    expect(sources).toEqual([
+      'https://stackblitz.com/edit/a',
+      'https://www.youtube.com/embed/abc-1?rel=0',
+    ]);
+  });
+
+  it('neutralises script links', async () => {
+    const section = await renderStep('<a href="javascript:alert(1)">x</a>');
+    expect(section.querySelector('a')?.getAttribute('href')).toMatch(/^unsafe:/);
+  });
+});
+
+describe('CodelabViewer accessibility', () => {
+  it('passes axe', async () => {
+    // Colour contrast needs a real browser, so axe skips it here.
+    const { element } = await render(
+      parseCodelab(
+        [
+          'id: x\n\n# Title\n\n## Step',
+          "### What you'll learn\n- one",
+          'Positive\n: tip',
+          '```ts\na\n```\n\n```ts\nb\n```',
+          '| A | B |\n|---|---|\n| 1 | 2 |',
+          '<form><name>Level?</name><input value="New"><input value="Pro"></form>',
+          '<button>[Download it](https://x.dev)</button>',
+          '![A cat](cat.png)',
+        ].join('\n\n'),
+      ),
+    );
+    document.body.append(element);
+    const { violations } = await axe.run(element);
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
   });
 });

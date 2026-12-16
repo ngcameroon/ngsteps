@@ -1,0 +1,84 @@
+:host {
+  /* Private aliases, inherited by the content components. Override the --cl-* names. */
+  --_text: var(--cl-text, light-dark(#1f2430, #e6e8ee));
+  --_muted: var(--cl-muted, light-dark(#545c6b, #a9b1c0));
+  --_background: var(--cl-background, light-dark(#ffffff, #14171d));
+  --_surface: var(--cl-surface, light-dark(#eff1f5, #252a34));
+  --_border: var(--cl-border, light-dark(#c9ced8, #3d4452));
+  --_primary: var(--cl-primary, light-dark(#1a56c4, #8fb5ff));
+  --_on-primary: var(--cl-on-primary, light-dark(#ffffff, #0d1b36));
+  --_tip: var(--cl-tip, light-dark(#17653a, #7fd6a2));
+  --_tip-surface: var(--cl-tip-surface, light-dark(#e8f6ed, #16291e));
+  --_warning: var(--cl-warning, light-dark(#8f3f00, #ffb77a));
+  --_warning-surface: var(--cl-warning-surface, light-dark(#fff2e5, #33220f));
+
+  display: block;
+  max-width: 48rem;
+  padding: 1.5rem;
+  background: var(--_background);
+  color: var(--_text);
+  font-family: var(--cl-font, system-ui, sans-serif);
+  line-height: 1.6;
+}
+
+header {
+  margin-block-end: 2rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--_border);
+}
+
+header p {
+  margin: 0;
+  color: var(--_muted);
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  scroll-margin-block-start: 1.5rem;
+}
+
+/* Focused by script on step change, not reachable with Tab. */
+h2:focus {
+  outline: none;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 2.5rem;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--_primary);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--_primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--_primary);
+  color: var(--_on-primary);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--_primary);
+  outline-offset: 2px;
+}
