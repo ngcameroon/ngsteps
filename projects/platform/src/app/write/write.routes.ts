@@ -1,10 +1,12 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn, type Routes } from '@angular/router';
 import { SITE_NAME } from '../site';
-import { Account } from './account';
+import { Account } from './account/account';
+import { SignInPage } from './account/sign-in-page';
+import { Drafts } from './drafts/drafts';
+import { MyCodelabsPage } from './drafts/my-codelabs-page';
+import type { EditorPage } from './editor/editor-page';
 import { provideFirebase } from './firebase';
-import { MyCodelabsPage } from './my-codelabs-page';
-import { SignInPage } from './sign-in-page';
 
 const signedIn: CanActivateFn = async (_, { url }) => {
   const account = inject(Account);
@@ -24,9 +26,16 @@ export const writePages: Routes = [
     component: MyCodelabsPage,
     canActivate: [signedIn],
   },
+  {
+    path: ':id',
+    // Much larger than the other pages.
+    loadComponent: () => import('./editor/editor-page').then((m) => m.EditorPage),
+    canActivate: [signedIn],
+    canDeactivate: [(editor: EditorPage) => editor.canLeave()],
+  },
 ];
 
 /** The pages with what they need. Provided here, so that learners do not download Firebase. */
 export const writeRoutes: Routes = [
-  { path: '', providers: [provideFirebase(), Account], children: writePages },
+  { path: '', providers: [provideFirebase(), Account, Drafts], children: writePages },
 ];

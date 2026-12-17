@@ -1,0 +1,109 @@
+<div class="rich-text" [class.locked]="readonly()">
+  @if (!readonly()) {
+    <div class="rich-text-tools">
+      @if (mode() === 'visual') {
+        @for (group of tools(); track $index) {
+          <div class="rich-text-group">
+            @for (tool of group; track tool.icon) {
+              <button
+                hlmBtn
+                type="button"
+                size="icon-sm"
+                class="size-7"
+                [variant]="tool.pressed ? 'default' : 'ghost'"
+                [hlmTooltip]="tool.keys ? tool.label + ' (' + tool.keys + ')' : tool.label"
+                [attr.aria-label]="tool.label"
+                [attr.aria-pressed]="tool.pressed"
+                [disabled]="tool.unavailable"
+                (mousedown)="$event.preventDefault()"
+                (click)="run(tool)"
+              >
+                <ng-icon [name]="tool.icon" aria-hidden="true" />
+              </button>
+            }
+          </div>
+        }
+      }
+      <button
+        hlmBtn
+        type="button"
+        size="sm"
+        class="ms-auto h-7 px-2 font-mono text-xs"
+        hlmTooltip="Write in Markdown"
+        aria-label="MD: write in Markdown"
+        [variant]="mode() === 'markdown' ? 'default' : 'ghost'"
+        [attr.aria-pressed]="mode() === 'markdown'"
+        (click)="switchMode()"
+      >
+        MD
+      </button>
+    </div>
+  }
+
+  @if (notice()) {
+    <p role="status" class="next-line px-4 py-2 text-sm">{{ notice() }}</p>
+  }
+
+  @if (panel(); as open) {
+    <form
+      class="rich-text-panel"
+      [attr.aria-label]="open.kind === 'link' ? 'Link' : 'Image'"
+      (submit)="$event.preventDefault(); applyPanel()"
+      (keydown.escape)="closePanel()"
+    >
+      <div class="min-w-48 flex-1">
+        <label hlmLabel for="rich-text-url">{{
+          open.kind === 'link' ? 'Web address' : 'Web address of the picture'
+        }}</label>
+        <input
+          #url
+          hlmInput
+          id="rich-text-url"
+          class="mt-2"
+          inputmode="url"
+          autocomplete="off"
+          placeholder="https://"
+          aria-describedby="rich-text-problem"
+          [value]="open.url"
+        />
+      </div>
+      @if (open.kind === 'image') {
+        <div class="min-w-48 flex-1">
+          <label hlmLabel for="rich-text-description">What it shows</label>
+          <input
+            #description
+            hlmInput
+            id="rich-text-description"
+            class="mt-2"
+            autocomplete="off"
+            placeholder="For people who can't see it"
+            [value]="open.text"
+          />
+        </div>
+      }
+      <div class="flex gap-2">
+        <button hlmBtn type="submit">{{ open.url ? 'Change' : 'Add' }}</button>
+        @if (open.kind === 'link' && open.url) {
+          <button hlmBtn type="button" variant="outline" (click)="removeLink()">Remove</button>
+        }
+        <button hlmBtn type="button" variant="ghost" (click)="closePanel()">Cancel</button>
+      </div>
+      <p id="rich-text-problem" role="alert" class="w-full text-sm font-medium empty:hidden">
+        {{ panelProblem() }}
+      </p>
+    </form>
+  }
+
+  <div #surface class="rich-text-surface" [hidden]="mode() === 'markdown'"></div>
+  @if (mode() === 'markdown') {
+    <textarea
+      #markdown
+      class="rich-text-markdown"
+      spellcheck="false"
+      [attr.aria-label]="label()"
+      [readOnly]="readonly()"
+      [value]="value()"
+      (input)="write(markdown.value)"
+    ></textarea>
+  }
+</div>

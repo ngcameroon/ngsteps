@@ -1,6 +1,7 @@
 import { makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
 import { initializeApp, provideFirebaseApp, type FirebaseOptions } from '@angular/fire/app';
 import { connectAuthEmulator, getAuth, provideAuth } from '@angular/fire/auth';
+import { connectFirestoreEmulator, getFirestore, provideFirestore } from '@angular/fire/firestore';
 
 /**
  * Which Firebase project to use. These values are not secret: every visitor's browser gets them.
@@ -26,6 +27,11 @@ export function provideFirebase(): EnvironmentProviders {
         connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
       }
       return auth;
+    }),
+    provideFirestore(() => {
+      const firestore = getFirestore();
+      if (usesEmulators) connectFirestoreEmulator(firestore, '127.0.0.1', 8085);
+      return firestore;
     }),
   ]);
 }

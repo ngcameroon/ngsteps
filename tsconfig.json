@@ -10,7 +10,9 @@
       "@spartan-ng/helm/input": ["./projects/platform/ui/input/src/index.ts"],
       "@spartan-ng/helm/card": ["./projects/platform/ui/card/src/index.ts"],
       "@spartan-ng/helm/label": ["./projects/platform/ui/label/src/index.ts"],
-      "@spartan-ng/helm/native-select": ["./projects/platform/ui/native-select/src/index.ts"]
+      "@spartan-ng/helm/textarea": ["./projects/platform/ui/textarea/src/index.ts"],
+      "@spartan-ng/helm/tooltip": ["./projects/platform/ui/tooltip/src/index.ts"],
+      "@spartan-ng/helm/select": ["./projects/platform/ui/select/src/index.ts"]
     },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

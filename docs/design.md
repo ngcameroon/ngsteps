@@ -35,7 +35,8 @@ Use a state only when it is true. A bar on something that is not new or current 
 - **Codelab covers:** drawn from the codelab itself. One stair for each step, as wide as the step is long.
   They get darker towards the finish. No stock pictures.
 - **Type:** Atkinson Hyperlegible, made to be easy to read. Headings are bold, large and tight.
-- **Components:** [Spartan](https://spartan.ng) with its neutral theme.
+- **Components:** [Spartan](https://spartan.ng) with its neutral theme. Dropdowns are our `Picker`,
+  which is Spartan's Select; never the browser's own.
 
 ## Where the idea came from
 

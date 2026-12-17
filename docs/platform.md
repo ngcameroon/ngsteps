@@ -61,3 +61,5 @@ replaces the demo app.
 3. The look is black and white, in the shadcn/Spartan style, and the app is built with Spartan.
 4. The installable extras (Spartan and Optimus versions of the viewer, `ng add`) come after the
    platform launches.
+5. Accounts and codelabs are stored in Firebase, through AngularFire (2026-12-17).
+6. Anyone who signs in can write a draft. Nothing is published until a reviewer approves it.

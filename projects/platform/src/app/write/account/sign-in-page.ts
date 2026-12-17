@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { SITE_NAME } from '../site';
+import { SITE_NAME } from '../../site';
 import { Account, type Provider } from './account';
 
 @Component({

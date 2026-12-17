@@ -1,0 +1,239 @@
+app-rich-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.rich-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+  border: 1px solid var(--input);
+  border-radius: 0.625rem;
+  background: var(--background);
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.rich-text:has(.tiptap:focus, .rich-text-markdown:focus) {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.rich-text-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border-block-end: 1px solid var(--border);
+  background: var(--background);
+}
+
+.rich-text-group {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.rich-text-group + .rich-text-group {
+  padding-inline-start: 0.25rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+.rich-text-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-block-end: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.rich-text-panel input {
+  background: var(--background);
+}
+
+.rich-text-surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rich-text-surface[hidden] {
+  display: none;
+}
+
+.rich-text-markdown {
+  flex: 1;
+  min-height: 18rem;
+  padding: 1.25rem;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  resize: none;
+  outline: none;
+}
+
+/* The text, close to how readers will see it. */
+
+.tiptap {
+  flex: 1;
+  min-height: 18rem;
+  padding: 1.25rem;
+  line-height: 1.7;
+  outline: none;
+}
+
+.tiptap > * + * {
+  margin-block-start: 1rem;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.tiptap h3,
+.tiptap h4 {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tiptap h3 {
+  margin-block-start: 1.75rem;
+  font-size: 1.375rem;
+}
+
+.tiptap h4 {
+  font-size: 1.125rem;
+}
+
+.tiptap > :first-child {
+  margin-block-start: 0;
+}
+
+.tiptap a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tiptap :not(pre) > code {
+  padding: 0.125rem 0.3125rem;
+  border-radius: 0.25rem;
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.tiptap ul,
+.tiptap ol {
+  padding-inline-start: 1.5rem;
+}
+
+.tiptap ul {
+  list-style: disc;
+}
+
+.tiptap ol {
+  list-style: decimal;
+}
+
+.tiptap li + li,
+.tiptap li > * + * {
+  margin-block-start: 0.375rem;
+}
+
+.tiptap ol > li::marker {
+  font-weight: 700;
+}
+
+.tiptap img {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.tiptap .ProseMirror-selectednode {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tiptap .code-block {
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.tiptap .code-block pre {
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+/* Dark in both modes, like the terminal that readers see. */
+.tiptap .code-block.terminal {
+  --muted: #2b2b2b;
+  --muted-foreground: #b5b5b5;
+
+  border-color: #2b2b2b;
+  background: #171717;
+  color: #fafafa;
+}
+
+.tiptap .callout {
+  --callout: light-dark(#17653a, #7fd6a2);
+
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5A6 6 0 1 0 6 8c0 1 .2 2.200 1.500 3.500.7.7 1.300 1.500 1.500 2.500M9 18h6M10 22h4'/%3E%3C/svg%3E");
+
+  position: relative;
+  padding: 0.875rem 1.125rem 0.875rem 3.125rem;
+  border-radius: 0.5rem;
+  background: light-dark(#e8f6ed, #16291e);
+}
+
+.tiptap .callout[data-kind='negative'] {
+  --callout: light-dark(#8f3f00, #ffb77a);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.730 18-8-14a2 2 0 0 0-3.480 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.730-3M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+
+  background: light-dark(#fff2e5, #33220f);
+}
+
+.tiptap .callout::before {
+  content: 'Tip';
+  display: block;
+  color: var(--callout);
+  font-weight: 700;
+}
+
+.tiptap .callout[data-kind='negative']::before {
+  content: 'Warning';
+}
+
+.tiptap .callout::after {
+  content: '';
+  position: absolute;
+  inset: 1rem auto auto 1.125rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  background: var(--callout);
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.tiptap .callout p + p {
+  margin-block-start: 0.5rem;
+}

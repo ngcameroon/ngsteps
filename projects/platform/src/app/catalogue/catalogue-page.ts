@@ -2,8 +2,8 @@ import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { Footer } from '../shared/footer';
+import { Picker } from '../shared/picker';
 import { Catalogue } from './catalogue';
 import { CodelabCard } from './codelab-card';
 import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
@@ -11,7 +11,7 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
 /** Every codelab, with a search and filters that are kept in the URL so they can be shared. */
 @Component({
   selector: 'app-catalogue-page',
-  imports: [CodelabCard, Footer, HlmButton, HlmInput, HlmNativeSelectImports],
+  imports: [CodelabCard, Footer, HlmButton, HlmInput, Picker],
   template: `
     <div class="mx-auto min-h-[80svh] max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">All codelabs</h1>
@@ -43,19 +43,13 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
             </button>
           }
         </div>
-        <label class="sr-only" for="topic">Topic</label>
-        <hlm-native-select
-          selectId="topic"
+        <app-picker
+          label="Topic"
+          labelHidden
+          [options]="topics()"
           [value]="topic() ?? ''"
           (valueChange)="setFilter({ topic: $event })"
-        >
-          <option hlmNativeSelectOption value="">All topics</option>
-          @for (name of catalogue.topics(); track name) {
-            <option hlmNativeSelectOption [value]="name" [selected]="name === topic()">
-              {{ name }}
-            </option>
-          }
-        </hlm-native-select>
+        />
       </search>
 
       <p class="text-muted-foreground mt-8 text-sm" role="status">{{ status() }}</p>
@@ -87,6 +81,11 @@ export class CataloguePage {
     ...LEVELS.map((value) => ({ value, label: LEVEL_LABELS[value] })),
   ];
 
+  protected readonly topics = computed(() => [
+    { value: '', label: 'All topics' },
+    ...this.catalogue.topics().map((value) => ({ value, label: value })),
+  ]);
+
   protected readonly found = computed(() =>
     filterCodelabs(this.catalogue.codelabs() ?? [], {
       text: this.q(),
@@ -103,7 +102,7 @@ export class CataloguePage {
     return count === 1 ? '1 codelab' : `${count} codelabs`;
   });
 
-  protected setFilter(filter: { q?: string; level?: string; topic?: string | null }): void {
+  protected setFilter(filter: { q?: string; level?: string; topic?: string }): void {
     // Empty values are removed from the URL. Typing must not fill up the browser history.
     const queryParams = Object.fromEntries(
       Object.entries(filter).map(([name, value]) => [name, value || null]),

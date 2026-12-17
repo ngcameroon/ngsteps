@@ -97,9 +97,11 @@ export class CodelabViewer {
   });
 
   constructor() {
-    // Every step starts at the top, however the reader got there.
+    // Every step starts at the top, however the reader got there. An edited version of the same
+    // codelab, as in a live preview, keeps its place.
     afterRenderEffect(() => {
-      this.currentStep();
+      this.codelabId();
+      this.stepIndex();
       const lesson = this.lesson()?.nativeElement;
       if (lesson) lesson.scrollTop = 0;
     });

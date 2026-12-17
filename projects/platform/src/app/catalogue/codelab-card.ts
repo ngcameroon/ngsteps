@@ -39,7 +39,13 @@ import { StepsCover } from './steps-cover';
         </p>
         <ul class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-sm">
           <li><app-level-mark [level]="codelab().level" /></li>
-          <li>{{ codelab().stepMinutes.length }} steps</li>
+          <li>
+            {{
+              codelab().stepMinutes.length === 1
+                ? '1 step'
+                : codelab().stepMinutes.length + ' steps'
+            }}
+          </li>
           @if (codelab().angularVersion; as version) {
             <li>Angular {{ version }}</li>
           }

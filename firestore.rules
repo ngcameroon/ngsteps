@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anything that is not allowed below is refused.
+
+    // Unpublished codelabs. Only the person who writes one can see it.
+    match /drafts/{draft} {
+      allow read: if isOwner(resource.data);
+      allow create: if isOwner(request.resource.data)
+        && request.resource.data.status == 'draft'
+        && isDraft(request.resource.data);
+      allow update: if isOwner(resource.data)
+        && isDraft(request.resource.data)
+        && !changes().hasAny(['ownerId', 'author'])
+        && (
+          // Writing, or sending it for review.
+          (resource.data.status == 'draft'
+            && request.resource.data.status in ['draft', 'review'])
+          // In review: it can be taken back, but not changed.
+          || (resource.data.status == 'review'
+            && request.resource.data.status == 'draft'
+            && changes().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isOwner(resource.data) && resource.data.status == 'draft';
+    }
+
+    function isOwner(data) {
+      return request.auth != null && data.ownerId == request.auth.uid;
+    }
+
+    function changes() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function isText(value, longest) {
+      return value is string && value.size() <= longest;
+    }
+
+    function isDraft(data) {
+      return data.keys().hasOnly([
+          'ownerId', 'author', 'status', 'updatedAt',
+          'title', 'summary', 'level', 'topics', 'angularVersion', 'steps'
+        ])
+        && data.updatedAt == request.time
+        && isText(data.author, 200)
+        && isText(data.title, 100)
+        && isText(data.summary, 200)
+        && data.level in ['beginner', 'intermediate', 'advanced']
+        && data.topics is list && data.topics.size() <= 3
+        && isText(data.angularVersion, 3)
+        // Firestore itself limits a whole document to 1 MB.
+        && data.steps is list && data.steps.size() >= 1 && data.steps.size() <= 60;
+    }
+  }
+}

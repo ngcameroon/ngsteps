@@ -1,0 +1,295 @@
+@if (draft.error()) {
+  <p role="alert" class="p-6">This codelab could not be loaded. Try again in a moment.</p>
+} @else if (draft.isLoading()) {
+  <p role="status" class="p-6">Loading…</p>
+} @else if (draft.value(); as loaded) {
+  <div class="flex flex-col lg:h-[calc(100svh-3.5rem)]">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2 sm:px-6">
+      <a hlmBtn variant="ghost" size="sm" class="-ms-2" routerLink="/write">Your codelabs</a>
+      <h1 class="min-w-0 flex-1 truncate font-bold max-sm:order-last max-sm:basis-full">
+        {{ content().title.trim() || 'Untitled codelab' }}
+      </h1>
+      @if (locked()) {
+        <p class="text-sm">In review</p>
+        <button hlmBtn variant="outline" [disabled]="busy()" (click)="takeBack()">
+          Take it back
+        </button>
+      } @else {
+        <p role="status" class="text-muted-foreground text-sm">
+          @switch (saving.state()) {
+            @case ('saved') {
+              Saved
+            }
+            @case ('failed') {
+              <span class="text-foreground font-semibold">Not saved. Trying again…</span>
+            }
+            @default {
+              Saving…
+            }
+          }
+        </p>
+        <button hlmBtn [disabled]="busy()" (click)="send()">Send for review</button>
+      }
+    </div>
+
+    @if (problem()) {
+      <p role="alert" class="next-line px-4 py-3 font-medium sm:px-6">{{ problem() }}</p>
+    }
+    @if (locked()) {
+      <p class="next-line px-4 py-3 sm:px-6">
+        A reviewer reads it before it is published. You can't change it while it is in review.
+      </p>
+    }
+    @if (triedToSend()) {
+      <section role="alert" class="next-line max-h-52 overflow-y-auto px-4 py-3 sm:px-6">
+        @if (todo().length > 0) {
+          <h2 class="font-bold">Before you send it</h2>
+          <ul class="mt-1 text-sm">
+            @for (item of todo(); track $index) {
+              <li>
+                <button
+                  type="button"
+                  class="focus-visible:ring-ring cursor-pointer rounded-sm py-1 text-start underline underline-offset-4 outline-none focus-visible:ring-2"
+                  (click)="select(item.step)"
+                >
+                  {{ item.text }}
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="font-medium">Everything is there. You can send it.</p>
+        }
+      </section>
+    }
+
+    <div class="flex gap-1 border-b px-4 py-2 sm:px-6 lg:hidden" role="group" aria-label="Show">
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="showPreview() ? 'ghost' : 'default'"
+        [attr.aria-pressed]="!showPreview()"
+        (click)="showPreview.set(false)"
+      >
+        Write
+      </button>
+      <button
+        hlmBtn
+        size="sm"
+        [variant]="showPreview() ? 'default' : 'ghost'"
+        [attr.aria-pressed]="showPreview()"
+        (click)="showPreview.set(true)"
+      >
+        Preview
+      </button>
+    </div>
+
+    <div class="grid min-h-0 flex-1 lg:grid-cols-[14rem_minmax(0,1fr)_minmax(0,1fr)]">
+      <nav
+        aria-label="Parts of the codelab"
+        class="bg-sidebar overflow-y-auto border-b p-3 lg:border-e lg:border-b-0"
+        [class.max-lg:hidden]="showPreview()"
+      >
+        <ol class="grid gap-1">
+          <li>
+            <button
+              type="button"
+              class="part"
+              [attr.aria-current]="selected() === DETAILS ? 'true' : null"
+              (click)="select(DETAILS)"
+            >
+              Details
+            </button>
+          </li>
+          @for (step of content().steps; track $index; let i = $index) {
+            <li>
+              <button
+                type="button"
+                class="part"
+                [attr.aria-current]="selected() === i ? 'true' : null"
+                (click)="select(i)"
+              >
+                <span class="text-muted-foreground w-4 shrink-0 tabular-nums">{{ i + 1 }}</span>
+                <span class="min-w-0 wrap-break-word">{{
+                  step.title.trim() || 'Untitled step'
+                }}</span>
+              </button>
+            </li>
+          }
+        </ol>
+        @if (!locked()) {
+          <button hlmBtn variant="outline" class="mt-3 w-full" (click)="addStep()">
+            <ng-icon name="lucidePlus" aria-hidden="true" />
+            Add a step
+          </button>
+        }
+      </nav>
+
+      <div
+        class="flex min-h-0 flex-col gap-5 overflow-y-auto p-4 sm:p-6 lg:border-e"
+        [class.max-lg:hidden]="showPreview()"
+      >
+        @if (removed(); as gone) {
+          <div role="status" class="next-line flex items-center justify-between gap-4 p-3 ps-4">
+            <span>“{{ gone.step.title.trim() || 'Untitled step' }}” was deleted.</span>
+            <button hlmBtn variant="outline" size="sm" (click)="undoRemove()">Undo</button>
+          </div>
+        }
+
+        @if (stepForm(); as step) {
+          <div class="flex flex-wrap gap-4">
+            <div class="min-w-48 flex-1">
+              <label hlmLabel for="step-title">Title of step {{ selected() + 1 }}</label>
+              <input
+                #stepTitle
+                hlmInput
+                id="step-title"
+                class="mt-2 h-11 text-lg font-semibold md:text-lg"
+                placeholder="What the reader does in this step"
+                [formField]="step.title"
+              />
+            </div>
+            <div class="w-24">
+              <label hlmLabel for="step-minutes">Minutes</label>
+              <input
+                hlmInput
+                id="step-minutes"
+                type="number"
+                class="mt-2 h-11"
+                [formField]="step.minutes"
+              />
+            </div>
+          </div>
+
+          <!-- A new one for each step, so that undo stays within the step. -->
+          @for (position of [selected()]; track position) {
+            <app-rich-text
+              class="min-h-96 flex-1"
+              label="What to do"
+              placeholder="Start with one sentence: what will work at the end of this step?"
+              [formField]="step.body"
+            />
+          }
+
+          @if (!locked()) {
+            <div class="flex flex-wrap gap-2">
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                [disabled]="selected() === 0"
+                (click)="moveStep(-1)"
+              >
+                <ng-icon name="lucideArrowUp" aria-hidden="true" />
+                Move up
+              </button>
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                [disabled]="selected() === content().steps.length - 1"
+                (click)="moveStep(1)"
+              >
+                <ng-icon name="lucideArrowDown" aria-hidden="true" />
+                Move down
+              </button>
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                class="ms-auto"
+                [disabled]="content().steps.length === 1"
+                (click)="removeStep()"
+              >
+                <ng-icon name="lucideTrash2" aria-hidden="true" />
+                Delete step
+              </button>
+            </div>
+          }
+        } @else {
+          <div>
+            <label hlmLabel for="title">Title</label>
+            <input
+              hlmInput
+              id="title"
+              class="mt-2 h-11 text-lg font-semibold md:text-lg"
+              placeholder="Build a counter with signals"
+              [formField]="form.title"
+            />
+          </div>
+          <div>
+            <label hlmLabel for="summary">In one sentence, what will the reader build?</label>
+            <textarea
+              hlmTextarea
+              id="summary"
+              rows="2"
+              class="mt-2 text-base md:text-base"
+              [formField]="form.summary"
+            ></textarea>
+          </div>
+          <div class="flex flex-wrap gap-5">
+            <app-picker label="Level" [options]="levels" [formField]="form.level" />
+            <app-picker
+              label="Angular version"
+              [options]="versions"
+              [formField]="form.angularVersion"
+            />
+          </div>
+          <fieldset>
+            <legend class="text-sm font-medium">Topics, up to {{ maxTopics }}</legend>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              @for (topic of topics; track topic) {
+                @let chosen = content().topics.includes(topic);
+                <button
+                  hlmBtn
+                  size="sm"
+                  [variant]="chosen ? 'default' : 'outline'"
+                  [attr.aria-pressed]="chosen"
+                  [disabled]="locked() || (!chosen && content().topics.length >= maxTopics)"
+                  (click)="toggleTopic(topic)"
+                >
+                  {{ topic }}
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          @if (!locked()) {
+            <div class="mt-auto border-t pt-5">
+              @if (confirmingDelete()) {
+                <p class="font-medium">Delete this codelab and all its steps? There is no undo.</p>
+                <div class="mt-3 flex gap-2">
+                  <button hlmBtn [disabled]="busy()" (click)="deleteDraft()">Delete it</button>
+                  <button hlmBtn variant="outline" (click)="confirmingDelete.set(false)">
+                    Keep it
+                  </button>
+                </div>
+              } @else {
+                <button hlmBtn variant="outline" size="sm" (click)="confirmingDelete.set(true)">
+                  Delete codelab
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <section
+        aria-label="Preview"
+        class="min-h-0 max-lg:h-[calc(100svh-10rem)]"
+        [class.max-lg:hidden]="!showPreview()"
+      >
+        <app-draft-preview
+          class="h-full"
+          [id]="id()"
+          [author]="loaded.author"
+          [content]="previewed()"
+          [step]="selected()"
+          (stepChange)="select($event)"
+        />
+      </section>
+    </div>
+  </div>
+} @else {
+  <app-not-found />
+}
