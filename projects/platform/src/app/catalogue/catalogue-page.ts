@@ -8,7 +8,6 @@ import { Catalogue } from './catalogue';
 import { CodelabCard } from './codelab-card';
 import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
 
-/** Every codelab, with a search and filters that are kept in the URL so they can be shared. */
 @Component({
   selector: 'app-catalogue-page',
   imports: [CodelabCard, Footer, HlmButton, HlmInput, Picker],
@@ -68,7 +67,6 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
   `,
 })
 export class CataloguePage {
-  /** From the query string. */
   readonly q = input<string>();
   readonly level = input<string>();
   readonly topic = input<string>();

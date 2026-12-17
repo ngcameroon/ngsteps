@@ -139,7 +139,7 @@ export function extensions(injector: EnvironmentInjector, placeholder: string): 
       addNodeView: () => (props) => new CodeBlockView(props, injector),
     }).configure({ enableTabIndentation: true, tabSize: 2 }),
     Callout,
-    Image,
+    Image.configure({ inline: true }),
     Placeholder.configure({ placeholder }),
   ];
 }

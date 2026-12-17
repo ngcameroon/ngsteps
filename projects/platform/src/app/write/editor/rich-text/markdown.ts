@@ -33,7 +33,7 @@ export function writeMarkdown(doc: JSONContent): string {
 
 /** Every function here returns null for something that the editor does not have. */
 
-const INLINE = new Set(['text', 'link']);
+const INLINE = new Set(['text', 'link', 'image']);
 
 /** Text that is not inside a paragraph, as in a list item, gets one. */
 function toBlocks(nodes: readonly CodelabNode[]): JSONContent[] | null {
@@ -56,13 +56,8 @@ function toBlocks(nodes: readonly CodelabNode[]): JSONContent[] | null {
 function toBlock(node: CodelabNode): JSONContent | null {
   if (node.env?.length) return null;
   switch (node.type) {
-    case 'paragraph': {
-      const [image, ...others] = node.children;
-      if (!node.imagesOnly) return withInline('paragraph', node.children);
-      if (others.length > 0 || image.type !== 'image' || image.widthPx) return null;
-      const { src, alt, title } = image;
-      return { type: 'image', attrs: { src, alt: alt ?? '', title: title ?? '' } };
-    }
+    case 'paragraph':
+      return withInline('paragraph', node.children);
     case 'header':
       // The parser counts one level lower than the Markdown.
       return node.level > 3
@@ -115,6 +110,9 @@ function withInline(
         if (child.type !== 'text') return null;
         content.push(...toText(child, link));
       }
+    } else if (node.type === 'image' && !node.widthPx) {
+      const { src, alt = '', title = '' } = node;
+      content.push({ type: 'image', attrs: { src, alt, title } });
     } else {
       return null;
     }
@@ -154,10 +152,6 @@ function writeBlock(block: JSONContent): string {
       return writeList(content, (i) => `${(attrs['start'] ?? 1) + i}. `);
     case 'codeBlock':
       return writeCode(attrs, content.map(({ text }) => text).join(''));
-    case 'image': {
-      const title = attrs['title'] ? ` "${attrs['title'].replace(/["\\]/g, '\\$&')}"` : '';
-      return `![${escape(attrs['alt'] ?? '')}](${writeUrl(attrs['src'])}${title})`;
-    }
     case 'callout':
       return writeCallout(attrs['kind'], writeBlocks(content));
     default:
@@ -172,9 +166,9 @@ function writeParagraph(content: readonly JSONContent[]): string {
       // Characters that only mean something at the start of a line.
       .replace(/^([#>+=-]|~~~|: )/gm, '\\$1')
       .replace(/^(\d+)([.)])(?=\s|$)/gm, '$1\\$2')
-      // A step's time and environment are written like this, and the parser takes them out. An
+      // The parser takes these out, because a step's time and environment look like this. An
       // invisible character in front makes it ordinary text.
-      .replace(/^(?=(duration|environments?)\s*:)/i, '\u2060')
+      .replace(/^(?=(duration|environment):)/i, '\u2060')
   );
 }
 
@@ -210,7 +204,9 @@ function writeCallout(kind: string, text: string): string {
 }
 
 interface Run {
+  /** For an image, its Markdown. */
   readonly text: string;
+  readonly isImage?: boolean;
   readonly marks: readonly Mark[];
 }
 
@@ -218,7 +214,8 @@ interface Run {
 const ORDER = ['link', 'bold', 'italic'];
 
 function writeInline(content: readonly JSONContent[]): string {
-  const runs = content.map(({ type, text = '', marks = [] }): Run => {
+  const runs = content.map(({ type, text = '', marks = [], attrs = {} }): Run => {
+    if (type === 'image') return { text: writeImage(attrs), marks: [], isImage: true };
     return { text: type === 'hardBreak' ? '\n' : text, marks: text.trim() ? marks : [] };
   });
   return writeRuns(runs, 0, '', '');
@@ -265,7 +262,13 @@ function wrap(mark: Mark, text: string, before: string, after: string): string {
     : `${start}<${tag}>${inner}</${tag}>${end}`;
 }
 
-function writeLeaf({ text, marks }: Run): string {
+function writeImage(attrs: Record<string, string>): string {
+  const title = attrs['title'] ? ` "${attrs['title'].replace(/["\\]/g, '\\$&')}"` : '';
+  return `![${escape(attrs['alt'] ?? '')}](${writeUrl(attrs['src'])}${title})`;
+}
+
+function writeLeaf({ text, marks, isImage }: Run): string {
+  if (isImage) return text;
   if (text === '\n') return '\\\n';
   if (!marks.some(({ type }) => type === 'code')) return escape(text);
   const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map(({ length }) => length));

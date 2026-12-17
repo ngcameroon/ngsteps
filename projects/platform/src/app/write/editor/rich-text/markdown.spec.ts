@@ -24,10 +24,13 @@ describe('readMarkdown and writeMarkdown', () => {
     ['a list with code', '1. Run this:\n\n   ```console\n   npm start\n   ```\n\n2. Look.'],
     ['a list that starts later', '4. Four\n5. Five'],
     ['code', '```ts title="src/app/app.ts" {1,3}\nconst a = 1;\n\nconst b = 2;\n```'],
+    ['a list of settings', '- Durations: how long\n- Environments: where it runs'],
     ['code in code', '````md\n```ts\nx\n```\n````'],
     ['a terminal', '```console\nnpm start\n```'],
     ['callouts', 'Positive\n: A **tip**.\n\nNegative\n: Careful.'],
     ['a long callout', '<aside class="negative">\n\nOne\n\nTwo\n\n</aside>'],
+    ['a picture in a sentence', 'Press ![gear](https://example.com/gear.png) now.'],
+    ['two pictures', '![a](https://x.org/a.png) ![b](https://x.org/b.png)'],
     ['an image', '![A chart](https://example.com/a.png "Sales in 2026")'],
   ])('keeps %s as it is', (_, markdown) => {
     const read = readMarkdown(markdown);
@@ -39,7 +42,6 @@ describe('readMarkdown and writeMarkdown', () => {
     ['a table', '| a | b |\n|---|---|\n| 1 | 2 |'],
     ['a question', '<form>\n<name>Ready?</name>\n<input value="Yes">\n</form>'],
     ['a step heading', '## Next step'],
-    ['a picture in a sentence', 'Press ![gear](https://example.com/gear.png) now.'],
   ])('leaves %s to Markdown', (_, markdown) => {
     expect(readMarkdown(markdown)).toBeNull();
   });

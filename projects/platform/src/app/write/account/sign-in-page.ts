@@ -83,7 +83,6 @@ import { Account, type Provider } from './account';
   `,
 })
 export class SignInPage {
-  /** From the query string: where the visitor was going. */
   readonly next = input<string>();
 
   protected readonly siteName = SITE_NAME;

@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { Cursor } from '../../shared/cursor';
 import { ScrollSteps } from '../../shared/scroll-steps';
 
-/** Four lines, each a step further in. The mark moves down them as the visitor scrolls. */
 @Component({
   selector: 'app-next-line-story',
   imports: [Cursor, ScrollSteps],

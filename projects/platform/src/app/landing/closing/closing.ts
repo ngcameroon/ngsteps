@@ -16,12 +16,10 @@ import { STAIRS } from '../staircase/staircase';
 
 const MINUTE = 60_000;
 const TOTAL = STAIRS.reduce((sum, { minutes }) => sum + minutes, 0);
-/** How long the cursor takes to run along the minutes. Also in the CSS. */
 const RUN = 1500;
 
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
-/** The last section: what time it would be if the visitor started the first codelab now. */
 @Component({
   selector: 'app-closing',
   imports: [RouterLink, HlmButton, Cursor],
@@ -30,7 +28,6 @@ const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-d
 })
 export class Closing {
   protected readonly total = TOTAL;
-  /** The minutes of each step, numbered from the start of the codelab. */
   protected readonly steps = STAIRS.map((stair, i) => {
     const before = STAIRS.slice(0, i).reduce((sum, { minutes }) => sum + minutes, 0);
     return Array.from({ length: stair.minutes }, (_, minute) => before + minute);
@@ -41,7 +38,6 @@ export class Closing {
   protected readonly now = computed(() => clock.format(this.minute() * MINUTE));
   protected readonly finish = computed(() => clock.format((this.minute() + TOTAL) * MINUTE));
 
-  /** The minutes have been filled in. */
   protected readonly filled = signal(false);
 
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');

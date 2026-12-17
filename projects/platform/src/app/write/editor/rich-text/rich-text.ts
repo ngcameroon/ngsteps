@@ -44,10 +44,8 @@ import { readMarkdown, writeMarkdown } from './markdown';
 interface Tool {
   readonly icon: string;
   readonly label: string;
-  /** Shown with the label. */
   readonly keys?: string;
   readonly run: (editor: Editor) => void;
-  /** Whether it applies to the selected text. Not for things that are done once, like undo. */
   readonly active?: (editor: Editor) => boolean;
   readonly disabled?: (editor: Editor) => boolean;
 }
@@ -55,14 +53,9 @@ interface Tool {
 interface Panel {
   readonly kind: 'link' | 'image';
   readonly url: string;
-  /** The description of an image. */
   readonly text: string;
 }
 
-/**
- * Writes Markdown without seeing it. Text that the visual editor cannot show is edited as
- * Markdown instead, so nothing is ever lost.
- */
 @Component({
   selector: 'app-rich-text',
   imports: [HlmButton, HlmInput, HlmLabel, HlmTooltip, NgIcon],
@@ -91,7 +84,6 @@ interface Panel {
   encapsulation: ViewEncapsulation.None,
 })
 export class RichText implements FormValueControl<string> {
-  /** Markdown. */
   readonly value = model('');
   readonly readonly = input(false);
   readonly label = input.required<string>();
@@ -189,7 +181,6 @@ export class RichText implements FormValueControl<string> {
   ];
 
   private readonly editor = signal<Editor | undefined>(undefined);
-  /** Goes up whenever the text or the selection changes, to bring the buttons up to date. */
   private readonly changes = signal(0);
   protected readonly tools = computed(() => {
     this.changes();
@@ -203,7 +194,6 @@ export class RichText implements FormValueControl<string> {
     );
   });
 
-  /** What we last wrote ourselves. A different value comes from outside. */
   private written?: string;
 
   private readonly injector = inject(Injector);
@@ -242,7 +232,6 @@ export class RichText implements FormValueControl<string> {
     effect(() => this.editor()?.setEditable(!this.readonly(), false));
   }
 
-  /** From the Markdown field. */
   protected write(markdown: string): void {
     this.written = markdown;
     this.value.set(markdown);
@@ -307,7 +296,6 @@ export class RichText implements FormValueControl<string> {
     afterNextRender(() => this.url()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  /** Puts Markdown in the visual editor. False when it cannot show it. */
   private show(markdown: string): boolean {
     const doc = readMarkdown(markdown);
     if (!doc) return false;
@@ -358,7 +346,6 @@ export class RichText implements FormValueControl<string> {
   }
 }
 
-/** A complete web address, or undefined. `angular.dev` is completed. */
 function toAddress(text: string): string | undefined {
   const trimmed = text.trim();
   const address = /^[a-z][a-z\d+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;

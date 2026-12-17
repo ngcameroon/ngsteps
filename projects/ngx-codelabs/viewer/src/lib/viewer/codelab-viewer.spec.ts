@@ -116,6 +116,15 @@ describe('CodelabViewer navigation', () => {
     expect(element.querySelector('.finished')?.textContent).toContain('completed this codelab');
   });
 
+  it('marks nothing as done in a preview', async () => {
+    const { fixture, element } = await render(TWO_STEPS, { trackProgress: false });
+    fixture.componentInstance.next();
+    await fixture.whenStable();
+    expect(element.querySelector('h2')?.textContent).toBe('Build it');
+    expect(element.textContent).not.toContain('(done)');
+    expect(element.querySelector('progress')?.value).toBe(0);
+  });
+
   it('clamps an out-of-range step', async () => {
     const { element } = await render(TWO_STEPS, { step: 99 });
     expect(element.querySelector('h2')?.textContent).toBe('Build it');

@@ -34,14 +34,20 @@ import {
   type DraftStep,
 } from '../drafts/draft';
 import { Drafts } from '../drafts/drafts';
+import { ImportButton, type MarkdownFile } from '../import/import-button';
+import { importMarkdown } from '../import/import-markdown';
 import { Autosave } from './autosave';
 import { DraftPreview } from './draft-preview';
 import { RichText } from './rich-text/rich-text';
 
-/** The position of the codelab's details in the list of steps. */
 const DETAILS = -1;
 
-/** Writes a codelab one step at a time, with the result next to it. */
+interface ImportNotice {
+  readonly name: string;
+  readonly notes: readonly string[];
+  readonly previous?: DraftContent;
+}
+
 @Component({
   selector: 'app-editor-page',
   imports: [
@@ -51,6 +57,7 @@ const DETAILS = -1;
     HlmInput,
     HlmLabel,
     HlmTextarea,
+    ImportButton,
     NgIcon,
     NotFound,
     Picker,
@@ -62,7 +69,6 @@ const DETAILS = -1;
   host: { '(window:beforeunload)': 'onUnload($event)' },
 })
 export class EditorPage {
-  /** From the route. */
   readonly id = input.required<string>();
 
   private readonly store = inject(Drafts);
@@ -97,16 +103,16 @@ export class EditorPage {
 
   protected readonly selected = signal(DETAILS);
   protected readonly stepForm = computed(() => this.form.steps[this.selected()]);
-  /** On small screens only one of the two fits. */
   protected readonly showPreview = signal(false);
-  /** Follows the text with a short delay, because it is read again completely after each change. */
   protected readonly previewed = signal<DraftContent>(emptyContent());
 
   protected readonly removed = signal<{ step: DraftStep; index: number } | undefined>(undefined);
+  protected readonly imported = signal<ImportNotice | undefined>(
+    this.router.currentNavigation()?.extras.info as ImportNotice | undefined,
+  );
   protected readonly confirmingDelete = signal(false);
   protected readonly problem = signal('');
   protected readonly busy = signal(false);
-  /** What is missing is shown after the first attempt to send, and then keeps itself correct. */
   protected readonly triedToSend = signal(false);
   protected readonly todo = computed(() =>
     this.triedToSend() ? findProblems(this.content()) : [],
@@ -136,7 +142,6 @@ export class EditorPage {
     );
   }
 
-  /** For the route's guard: saves first, and asks if that does not work. */
   async canLeave(): Promise<boolean> {
     return (
       (await this.saving.flush()) ||
@@ -158,6 +163,25 @@ export class EditorPage {
     this.select(this.content().steps.length - 1);
     this.showPreview.set(false);
     afterNextRender(() => this.stepTitle()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected importFile({ name, text }: MarkdownFile): void {
+    const previous = this.content();
+    this.problem.set('');
+    try {
+      const { content, notes } = importMarkdown(text, name, previous);
+      this.content.set(content);
+      this.select(DETAILS);
+      this.imported.set({ name, notes, previous });
+    } catch (error) {
+      this.problem.set((error as Error).message);
+    }
+  }
+
+  protected undoImport(previous: DraftContent): void {
+    this.content.set(previous);
+    this.select(DETAILS);
+    this.imported.set(undefined);
   }
 
   protected moveStep(by: -1 | 1): void {
@@ -228,6 +252,7 @@ export class EditorPage {
       this.triedToSend.set(false);
       // Undoing would change a codelab that is now locked.
       this.removed.set(undefined);
+      this.imported.set(undefined);
     } catch {
       this.problem.set('That did not work. Check your connection, then try again.');
     } finally {

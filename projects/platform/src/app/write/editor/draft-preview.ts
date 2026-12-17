@@ -3,7 +3,6 @@ import { CodelabViewer } from '@ngx-codelabs/viewer';
 import { CodelabCard } from '../../catalogue/codelab-card';
 import { toCodelab, toSummary, type DraftContent } from '../drafts/draft';
 
-/** The draft as readers will see it: the step that is being written, or the card in the list. */
 @Component({
   selector: 'app-draft-preview',
   imports: [CodelabCard, CodelabViewer],
@@ -20,6 +19,7 @@ import { toCodelab, toSummary, type DraftContent } from '../drafts/draft';
       <cl-codelab-viewer
         [codelab]="codelab()"
         [step]="step()"
+        [trackProgress]="false"
         (stepChange)="stepChange.emit($event ?? 0)"
       />
     }
@@ -35,9 +35,7 @@ export class DraftPreview {
   readonly id = input.required<string>();
   readonly author = input.required<string>();
   readonly content = input.required<DraftContent>();
-  /** Position of the step, or -1 for the details of the codelab. */
   readonly step = input.required<number>();
-  /** The creator went to another step inside the preview. */
   readonly stepChange = output<number>();
 
   protected readonly codelab = computed(() => toCodelab(this.id(), this.author(), this.content()));

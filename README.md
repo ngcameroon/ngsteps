@@ -72,6 +72,7 @@ export class Lab {
 - `stepQueryParam` (optional) keeps the step in the URL as `?step=2`. Needs the Angular router.
 - `persistProgress` (optional) remembers the reader's place and finished steps in `localStorage`.
   Provide your own `ProgressStore` to save them elsewhere.
+- `[trackProgress]="false"` (optional) never marks steps as done, for a preview.
 
 The viewer fills the window. To put it under your own header, give its container a height and set
 `--cl-height: 100%` on it.

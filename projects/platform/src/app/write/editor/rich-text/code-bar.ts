@@ -4,7 +4,6 @@ import { Picker, type PickerOption } from '../../../shared/picker';
 export interface CodeSettings {
   readonly language: string;
   readonly filename: string;
-  /** For example `2,4-6`. */
   readonly lines: string;
 }
 
@@ -19,7 +18,6 @@ const LANGUAGES: readonly PickerOption[] = [
   { value: '', label: 'Plain text' },
 ];
 
-/** The settings above a code block in the editor. */
 @Component({
   selector: 'app-code-bar',
   imports: [Picker],
@@ -98,7 +96,6 @@ export class CodeBar {
   readonly locked = input(false);
   readonly settingsChange = output<CodeSettings>();
 
-  /** With the current one, if it is not in our list. */
   protected readonly languages = computed(() => {
     const { language } = this.settings();
     return LANGUAGES.some(({ value }) => value === language)

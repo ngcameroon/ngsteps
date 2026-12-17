@@ -53,9 +53,9 @@ export class Drafts {
   }
 
   /** Returns the ID of the new draft. */
-  async create(owner: Person): Promise<string> {
+  async create(owner: Person, content = emptyContent()): Promise<string> {
     const draft = {
-      ...emptyContent(),
+      ...content,
       ownerId: owner.id,
       author: owner.name,
       status: 'draft',

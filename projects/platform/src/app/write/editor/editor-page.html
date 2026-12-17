@@ -40,6 +40,27 @@
         A reviewer reads it before it is published. You can't change it while it is in review.
       </p>
     }
+    @if (imported(); as file) {
+      <section
+        role="status"
+        class="next-line flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6"
+      >
+        <div>
+          <h2 class="font-bold">“{{ file.name }}” was imported</h2>
+          <ul class="mt-1 list-disc ps-5 text-sm leading-relaxed">
+            @for (note of file.notes; track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        </div>
+        <div class="flex gap-2">
+          @if (file.previous; as previous) {
+            <button hlmBtn variant="outline" size="sm" (click)="undoImport(previous)">Undo</button>
+          }
+          <button hlmBtn variant="ghost" size="sm" (click)="imported.set(undefined)">Close</button>
+        </div>
+      </section>
+    }
     @if (triedToSend()) {
       <section role="alert" class="next-line max-h-52 overflow-y-auto px-4 py-3 sm:px-6">
         @if (todo().length > 0) {
@@ -122,6 +143,11 @@
             <ng-icon name="lucidePlus" aria-hidden="true" />
             Add a step
           </button>
+          <app-import-button
+            class="mt-1 block"
+            buttonClass="w-full"
+            (chosen)="importFile($event)"
+          />
         }
       </nav>
 

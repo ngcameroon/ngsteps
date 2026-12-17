@@ -1,10 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
 import { canMove } from '../../shared/motion';
 
-/**
- * A staircase on squared paper, behind the hero. It rises once when the page opens, and the
- * square under the mouse lights up and fades.
- */
 @Component({
   selector: 'app-stair-backdrop',
   host: { 'aria-hidden': 'true' },

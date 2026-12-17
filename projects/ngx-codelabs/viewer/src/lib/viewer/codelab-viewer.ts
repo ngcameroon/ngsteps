@@ -46,6 +46,8 @@ export class CodelabViewer {
   readonly assetBaseUrl = input('');
   /** Remember the current and finished steps in this browser. See {@link ProgressStore}. */
   readonly persistProgress = input(false, { transform: booleanAttribute });
+  /** Mark steps as done. Turn it off for a preview, where nobody is taking the codelab. */
+  readonly trackProgress = input(true, { transform: booleanAttribute });
   /** The reader pressed Finish on the last step. */
   readonly finished = output();
 
@@ -165,6 +167,7 @@ export class CodelabViewer {
   }
 
   private completeCurrentStep(): void {
+    if (!this.trackProgress()) return;
     const step = this.currentStep();
     if (step) this.completed.update((completed) => new Set(completed).add(step.index));
   }

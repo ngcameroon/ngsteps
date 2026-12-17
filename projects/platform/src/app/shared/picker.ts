@@ -8,7 +8,6 @@ export interface PickerOption {
   readonly label: string;
 }
 
-/** A labelled dropdown: Spartan's Select with the parts that every one of ours needs. */
 @Component({
   selector: 'app-picker',
   imports: [HlmLabel, HlmSelectImports],

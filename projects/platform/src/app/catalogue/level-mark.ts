@@ -1,7 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { LEVELS, LEVEL_LABELS, type Level } from './codelab-summary';
 
-/** The level in words, with one, two or three filled steps. */
 @Component({
   selector: 'app-level-mark',
   host: { class: 'inline-flex items-center gap-2 font-semibold' },

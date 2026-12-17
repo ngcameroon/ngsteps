@@ -7,7 +7,6 @@ import { Catalogue } from '../catalogue/catalogue';
 import { NotFound } from '../not-found';
 import { SITE_NAME } from '../site';
 
-/** Loads a codelab's Markdown and shows it in the viewer. */
 @Component({
   selector: 'app-codelab-page',
   imports: [CodelabViewer, StepQueryParam, NotFound],
@@ -38,7 +37,6 @@ import { SITE_NAME } from '../site';
   `,
 })
 export class CodelabPage {
-  /** From the route. */
   readonly id = input.required<string>();
 
   private readonly title = inject(Title);

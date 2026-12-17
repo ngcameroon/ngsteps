@@ -1,6 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 
-/** The counter from the first codelab, as it looks after each of its steps. A picture, not a control. */
 @Component({
   selector: 'app-growing-app',
   host: { 'aria-hidden': 'true' },
@@ -47,8 +46,6 @@ import { Component, computed, input } from '@angular/core';
   styleUrl: './growing-app.css',
 })
 export class GrowingApp {
-  /** The codelab step, counted from 0. */
   readonly step = input.required<number>();
-  /** As if someone pressed "Add 1" since the buttons started to work. */
   protected readonly count = computed(() => Math.max(this.step() - 2, 0));
 }

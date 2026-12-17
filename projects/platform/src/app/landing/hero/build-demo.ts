@@ -4,9 +4,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 
 interface Line {
   readonly text: string;
-  /** The step that adds this line, counted from 0. */
   readonly step: number;
-  /** The line that runs when the visitor presses the button in the app. */
   readonly runs?: boolean;
 }
 
@@ -36,7 +34,6 @@ const CODE: readonly Line[] = [
   { step: 0, text: '}' },
 ];
 
-/** A three-step codelab that runs on the landing page: the code grows, and so does the app. */
 @Component({
   selector: 'app-build-demo',
   imports: [RouterLink, HlmButton],
@@ -44,9 +41,7 @@ const CODE: readonly Line[] = [
   styleUrl: './build-demo.css',
 })
 export class BuildDemo {
-  /** The visitor went to the next step. */
   readonly advanced = output<{ last: boolean }>();
-  /** The visitor pressed the button in the app. */
   readonly added = output<void>();
 
   protected readonly steps = STEPS;

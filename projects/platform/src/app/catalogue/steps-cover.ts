@@ -1,9 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 
-/**
- * A codelab's cover: one stair for each step, as wide as the step is long. The stairs get darker
- * towards the finish.
- */
 @Component({
   selector: 'app-steps-cover',
   host: { 'aria-hidden': 'true', class: 'squared-paper' },
@@ -32,7 +28,6 @@ import { Component, computed, input } from '@angular/core';
   `,
 })
 export class StepsCover {
-  /** Minutes of each step. */
   readonly minutes = input.required<readonly number[]>();
 
   protected readonly stairs = computed(() => {

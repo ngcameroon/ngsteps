@@ -9,10 +9,8 @@ import {
 } from '@angular/core';
 import { canMove } from './motion';
 
-/** How far the eyes can move from the middle, in em. */
 const REACH = 0.045;
 
-/** The text cursor that shows where the next line goes. Sized by the font size around it. */
 @Component({
   selector: 'app-cursor',
   host: { 'aria-hidden': 'true' },
@@ -40,7 +38,6 @@ const REACH = 0.045;
   `,
 })
 export class Cursor {
-  /** The eyes follow the mouse. */
   readonly watchful = input(false, { transform: booleanAttribute });
 
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -56,7 +53,6 @@ export class Cursor {
     });
   }
 
-  /** Jumps on the spot. A cheer is a second, smaller jump. */
   jump({ cheer = false } = {}): void {
     if (!canMove(this.element)) return;
     const up = { easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' };

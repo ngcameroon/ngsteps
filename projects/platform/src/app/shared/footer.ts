@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { LEVELS, LEVEL_LABELS } from '../catalogue/codelab-summary';
 import { SITE_NAME } from '../site';
 
-/** For every page except a codelab, which fills the window. */
 @Component({
   selector: 'app-footer',
   imports: [RouterLink],

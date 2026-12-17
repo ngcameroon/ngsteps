@@ -117,9 +117,7 @@ import { StepsCover } from './steps-cover';
 })
 export class CodelabCard {
   readonly codelab = input.required<CodelabSummary>();
-  /** Keeps the headings in order on pages where the cards are inside a section. */
   readonly headingLevel = input(2);
-  /** Larger, for the codelab that we suggest first. */
   readonly featured = input(false, { transform: booleanAttribute });
 
   protected readonly minutes = computed(() => totalMinutes(this.codelab()));

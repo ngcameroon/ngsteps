@@ -34,8 +34,8 @@ class FakeDrafts {
   async load(id: string) {
     return this.all.get(id);
   }
-  async create() {
-    this.add('new');
+  async create(_: Person, content?: DraftContent) {
+    this.add('new', content);
     return 'new';
   }
   async save(id: string, content: DraftContent) {
@@ -185,6 +185,42 @@ describe('writing area', () => {
       expect(field(harness, 'step-title').readOnly).toBe(true);
       await press(harness, 'Take it back');
       expect(field(harness, 'step-title').readOnly).toBe(false);
+    });
+
+    /** As if the creator chose this file. */
+    async function choose(harness: RouterTestingHarness, text: string) {
+      const picker = harness.routeNativeElement!.querySelector<HTMLInputElement>('[type=file]')!;
+      const files = [{ name: 'lab.md', text: async () => text }];
+      Object.defineProperty(picker, 'files', { value: files });
+      picker.dispatchEvent(new Event('change'));
+      await new Promise((resolve) => setTimeout(resolve));
+      await harness.fixture.whenStable();
+    }
+    const file = '# From a file\n\n## One\nDuration: 3\n\nHi\n\n## Two\nDuration: 1\n\nBye';
+
+    it('imports a file into the open codelab, and can undo it', async () => {
+      drafts.add('a', { ...complete, steps: [step] });
+      const harness = await open('/write/a');
+      await choose(harness, file);
+      expect(field(harness, 'title').value).toBe('From a file');
+      expect(harness.routeNativeElement!.textContent).toContain('“lab.md” was imported');
+      await press(harness, 'Undo');
+      expect(field(harness, 'title').value).toBe('A lab');
+    });
+
+    it('starts a new codelab from a file', async () => {
+      const harness = await open('/write');
+      await choose(harness, file);
+      expect(TestBed.inject(Router).url).toBe('/write/new');
+      expect(drafts.all.get('new')?.steps.map(({ title }) => title)).toEqual(['One', 'Two']);
+      expect(harness.routeNativeElement!.textContent).toContain('“lab.md” was imported');
+    });
+
+    it('explains why a file cannot be imported', async () => {
+      const harness = await open('/write');
+      await choose(harness, '');
+      expect(harness.routeNativeElement!.textContent).toContain('This file is empty.');
+      expect(drafts.all.size).toBe(0);
     });
 
     it('says so when the codelab does not exist', async () => {

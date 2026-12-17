@@ -8,11 +8,9 @@ interface Stair {
   readonly title: string;
   readonly minutes: number;
   readonly text: string;
-  /** What you write in this step. */
   readonly code?: string;
 }
 
-/** The steps of the "Build a counter with signals" codelab. A test keeps the times the same. */
 export const STAIRS: readonly Stair[] = [
   { title: "What you'll build", minutes: 1, text: 'It starts as an idea, and a short list.' },
   {
@@ -42,10 +40,6 @@ export const STAIRS: readonly Stair[] = [
   { title: "What you've learned", minutes: 1, text: 'You built an Angular app. Now change it.' },
 ];
 
-/**
- * A full-screen staircase that starts as a drawing. As the page scrolls, each stair is built, the
- * cursor hops onto it, and the app gets what that step adds.
- */
 @Component({
   selector: 'app-staircase',
   imports: [Cursor, GrowingApp, ScrollSteps],
@@ -78,7 +72,6 @@ export class Staircase {
     });
   }
 
-  /** Throws squares of paper into the air from the top stair. */
   private celebrate(): void {
     const top = this.element.querySelector<HTMLElement>('.party');
     if (!top || !canMove(top)) return;
