@@ -10,6 +10,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -55,6 +56,19 @@ function publish(person, { id = 'sent', address = 'a-lab', codelab = {}, draft =
   const changes = { ...now, status: 'published', publishedAs: address, comments: [], ...draft };
   batch.set(doc(firestore, 'codelabs', address), copy({ draftId: id, ...codelab }));
   batch.update(doc(firestore, 'drafts', id), changes);
+  return batch.commit();
+}
+/** What the app does to take a codelab off the site. */
+function unpublish(person, changes = {}) {
+  const firestore = as(person);
+  const batch = writeBatch(firestore);
+  batch.delete(doc(firestore, 'codelabs/live'));
+  batch.update(doc(firestore, 'drafts/live'), {
+    ...now,
+    status: 'draft',
+    publishedAs: deleteField(),
+    ...changes,
+  });
   return batch.commit();
 }
 const now = { updatedAt: serverTimestamp() };
@@ -204,6 +218,40 @@ test('creators change a published codelab as a draft, and cannot delete it', asy
   await assertSucceeds(updateDoc(live, { ...now, status: 'draft' }));
   await assertFails(deleteDoc(live));
   await assertFails(updateDoc(live, { ...now, publishedAs: 'other' }));
+});
+
+test('creators unpublish their own codelab, and can then delete it', async () => {
+  await assertFails(unpublish('eve'));
+  await assertFails(unpublish('ada', { title: 'Changed' }));
+  await assertFails(unpublish('ada', { comments }));
+  await assertSucceeds(unpublish('ada'));
+  await assertSucceeds(deleteDoc(doc(as('ada'), 'drafts/live')));
+});
+
+test('reviewers unpublish any codelab, also while its creator is changing it', async () => {
+  await assertFails(unpublish('rose', { comments, title: 'Changed' }));
+  await updateDoc(doc(as('ada'), 'drafts/live'), { ...now, status: 'draft' });
+  await assertSucceeds(unpublish('rose', { comments }));
+});
+
+test('a codelab in review is unpublished by a reviewer only', async () => {
+  await updateDoc(doc(as('ada'), 'drafts/live'), { ...now, status: 'draft' });
+  await updateDoc(doc(as('ada'), 'drafts/live'), { ...now, status: 'review' });
+  await assertFails(unpublish('ada'));
+  await assertSucceeds(unpublish('rose', { comments }));
+});
+
+test('unpublishing changes the draft and the public codelab together', async () => {
+  for (const person of ['ada', 'rose']) {
+    await assertFails(deleteDoc(doc(as(person), 'codelabs/live')));
+    await assertFails(
+      updateDoc(doc(as(person), 'drafts/live'), {
+        ...now,
+        status: 'draft',
+        publishedAs: deleteField(),
+      }),
+    );
+  }
 });
 
 test('everyone reads published codelabs, and nobody changes them directly', async () => {

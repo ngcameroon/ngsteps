@@ -330,6 +330,26 @@
             </div>
           </fieldset>
 
+          @if (publishedAs() && status() !== 'review') {
+            <div class="mt-auto border-t pt-5">
+              @if (confirmingUnpublish()) {
+                <p class="font-medium">
+                  Take it off the site? Learners can no longer open it. You keep it here as a draft,
+                  and can send it for review again.
+                </p>
+                <div class="mt-3 flex gap-2">
+                  <button hlmBtn [disabled]="busy()" (click)="unpublish()">Unpublish it</button>
+                  <button hlmBtn variant="outline" (click)="confirmingUnpublish.set(false)">
+                    Keep it
+                  </button>
+                </div>
+              } @else {
+                <button hlmBtn variant="outline" size="sm" (click)="confirmingUnpublish.set(true)">
+                  Unpublish
+                </button>
+              }
+            </div>
+          }
           @if (!locked() && !publishedAs()) {
             <div class="mt-auto border-t pt-5">
               @if (confirmingDelete()) {

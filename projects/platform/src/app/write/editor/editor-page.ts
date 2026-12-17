@@ -20,6 +20,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
+import { Catalogue } from '../../catalogue/catalogue';
 import { LEVELS, LEVEL_LABELS } from '../../catalogue/codelab-summary';
 import { NotFound } from '../../not-found';
 import { Picker } from '../../shared/picker';
@@ -74,6 +75,7 @@ export class EditorPage {
   readonly id = input.required<string>();
 
   private readonly store = inject(Drafts);
+  private readonly catalogue = inject(Catalogue);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
 
@@ -125,6 +127,7 @@ export class EditorPage {
     this.router.currentNavigation()?.extras.info as ImportNotice | undefined,
   );
   protected readonly confirmingDelete = signal(false);
+  protected readonly confirmingUnpublish = signal(false);
   protected readonly problem = signal('');
   protected readonly busy = signal(false);
   protected readonly triedToSend = signal(false);
@@ -254,12 +257,24 @@ export class EditorPage {
     }
   }
 
+  protected async unpublish(): Promise<void> {
+    const address = this.publishedAs();
+    if (!address) return;
+    await this.change('draft', () => this.store.unpublish(this.id(), address));
+    this.confirmingUnpublish.set(false);
+    this.catalogue.reload();
+  }
+
   protected async changeStatus(status: DraftStatus): Promise<void> {
+    await this.change(status, () => this.store.setStatus(this.id(), status));
+  }
+
+  private async change(status: DraftStatus, store: () => Promise<void>): Promise<void> {
     this.busy.set(true);
     this.problem.set('');
     try {
       if (!(await this.saving.flush())) throw new Error('not saved');
-      await this.store.setStatus(this.id(), status);
+      await store();
       this.status.set(status);
       if (status === 'draft') {
         // A reviewer may have answered while this page was open.

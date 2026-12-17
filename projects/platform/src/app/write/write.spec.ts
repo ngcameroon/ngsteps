@@ -54,6 +54,9 @@ class FakeDrafts {
   async setStatus(id: string, status: DraftStatus) {
     this.all.set(id, { ...this.all.get(id)!, status });
   }
+  async unpublish(id: string) {
+    this.all.set(id, { ...this.all.get(id)!, status: 'draft', publishedAs: undefined });
+  }
   async remove(id: string) {
     this.all.delete(id);
   }
@@ -86,6 +89,10 @@ class FakeReviews {
   async sendBack({ id }: Draft, comments: readonly ReviewComment[]) {
     this.drafts.add(id, { ...this.drafts.all.get(id), status: 'draft', comments });
   }
+  readonly unpublished: string[][] = [];
+  async unpublish(address: string, reason: string) {
+    this.unpublished.push([address, reason]);
+  }
   async publish({ id }: Draft) {
     if (this.changedSince) throw new ChangedSince();
     const changes = { status: 'published' as const, publishedAs: 'a-lab', comments: [] };
@@ -99,11 +106,13 @@ describe('writing area', () => {
   let drafts: FakeDrafts;
   let reviews: FakeReviews;
   const reload = vi.fn();
+  const byCreators = signal([{ id: 'a-lab', title: 'A lab', author: 'Ada' }]);
 
   beforeEach(() => {
     account = new FakeAccount();
     drafts = new FakeDrafts();
     reviews = new FakeReviews(drafts);
+    reload.mockClear();
     TestBed.configureTestingModule({
       providers: [
         // The pages without Firebase.
@@ -111,7 +120,7 @@ describe('writing area', () => {
         { provide: Account, useValue: account },
         { provide: Drafts, useValue: drafts },
         { provide: Reviews, useValue: reviews },
-        { provide: Catalogue, useValue: { reload } },
+        { provide: Catalogue, useValue: { reload, byCreators, incomplete: () => false } },
       ],
     });
   });
@@ -297,6 +306,20 @@ describe('writing area', () => {
       expect(page.textContent).not.toContain('Delete codelab');
     });
 
+    it('lets the creator unpublish a codelab, after asking once more', async () => {
+      const published = { status: 'published' as const, publishedAs: 'a-lab' };
+      drafts.add('a', { ...complete, steps: [step, step], ...published });
+      const harness = await open('/write/a');
+      await press(harness, 'Unpublish');
+      expect(drafts.all.get('a')?.status).toBe('published');
+      await press(harness, 'Unpublish it');
+      expect(drafts.all.get('a')?.status).toBe('draft');
+      expect(reload).toHaveBeenCalledOnce();
+      const page = harness.routeNativeElement!;
+      expect(page.querySelector('a[href="/codelabs/a-lab"]')).toBeNull();
+      expect(page.textContent).toContain('Delete codelab');
+    });
+
     it('says so when the codelab does not exist', async () => {
       const harness = await open('/write/nope');
       expect(harness.routeNativeElement!.textContent).toContain("This page doesn't exist");
@@ -340,7 +363,9 @@ describe('writing area', () => {
       expect(harness.routeNativeElement!.textContent).toContain('Review codelabs');
       await harness.navigateByUrl('/write/review');
       await harness.fixture.whenStable();
-      const rows = [...harness.routeNativeElement!.querySelectorAll('li')];
+      const rows = [...harness.routeNativeElement!.querySelectorAll('li')].filter(
+        (row) => !row.closest('app-published-list'),
+      );
       expect(rows.length).toBe(1);
       expect(rows[0].textContent).toContain('By Ada. 2 steps, 5 min.');
     });
@@ -377,7 +402,7 @@ describe('writing area', () => {
       await press(harness, 'Yes, publish it');
       expect(drafts.all.get('a')?.status).toBe('published');
       const page = harness.routeNativeElement!;
-      expect(page.querySelector('a[href="/codelabs/a-lab"]')).toBeTruthy();
+      expect(page.textContent).toContain('is published');
       expect(reload).toHaveBeenCalledOnce();
     });
 
@@ -394,6 +419,29 @@ describe('writing area', () => {
       await press(harness, 'Publish');
       expect(harness.routeNativeElement!.textContent).toContain('It is not complete');
       expect(harness.routeNativeElement!.textContent).not.toContain('Yes, publish it');
+    });
+
+    it('no longer says that a codelab is published after unpublishing it', async () => {
+      const harness = await open('/write/review/a');
+      await press(harness, 'Publish');
+      await press(harness, 'Yes, publish it');
+      await press(harness, 'Unpublish');
+      harness.routeNativeElement!.querySelector<HTMLTextAreaElement>('#reason')!.value = 'Old.';
+      await press(harness, 'Unpublish it');
+      expect(harness.routeNativeElement!.textContent).not.toContain('is published.');
+    });
+
+    it('takes a codelab off the site, with a reason', async () => {
+      const harness = await open('/write/review');
+      await press(harness, 'Unpublish');
+      await press(harness, 'Unpublish it');
+      expect(reviews.unpublished).toEqual([]);
+      expect(harness.routeNativeElement!.textContent).toContain('Write a reason');
+      harness.routeNativeElement!.querySelector<HTMLTextAreaElement>('#reason')!.value = 'Old. ';
+      await press(harness, 'Unpublish it');
+      expect(reviews.unpublished).toEqual([['a-lab', 'Old.']]);
+      expect(reload).toHaveBeenCalledOnce();
+      expect(harness.routeNativeElement!.textContent).toContain('is no longer on the site');
     });
 
     it('explains that the codelab changed while it was being read', async () => {

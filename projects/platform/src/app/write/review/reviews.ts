@@ -14,7 +14,7 @@ import {
 import { map, type Observable } from 'rxjs';
 import type { Person } from '../account/account';
 import { toPublished, type Draft, type ReviewComment } from '../drafts/draft';
-import { draftConverter } from '../drafts/drafts';
+import { Drafts, draftConverter } from '../drafts/drafts';
 import { findFreeAddress } from './address';
 
 /** The creator took it back, or someone else reviewed it, since it was opened. */
@@ -25,6 +25,7 @@ export class ChangedSince extends Error {}
 export class Reviews {
   private readonly injector = inject(Injector);
   private readonly firestore = inject(Firestore);
+  private readonly store = inject(Drafts);
   private readonly drafts = collection(this.firestore, 'drafts').withConverter(draftConverter);
 
   async isReviewer({ id }: Person): Promise<boolean> {
@@ -67,6 +68,12 @@ export class Reviews {
       });
       return address;
     });
+  }
+
+  async unpublish(address: string, reason: string): Promise<void> {
+    const codelab = await this.run(() => getDoc(doc(this.firestore, 'codelabs', address)));
+    const text = `A reviewer took this codelab off the site. ${reason}`;
+    await this.store.unpublish(codelab.get('draftId'), address, [{ step: -1, title: '', text }]);
   }
 
   /** Makes sure that the decision is about the text that the reviewer has read. */

@@ -13,9 +13,14 @@ export class Catalogue {
   /** Some codelabs are missing, because only those that come with the site could be loaded. */
   readonly incomplete = computed(() => this.published.error() !== undefined);
   /** Newest first. Undefined until loaded. */
+  readonly byCreators = computed(() =>
+    this.published.hasValue() ? this.published.value() : undefined,
+  );
+  /** All of them, newest first. Undefined until loaded. */
   readonly codelabs = computed(() => {
     if (!this.included.hasValue()) return undefined;
-    if (this.published.hasValue()) return [...this.published.value(), ...this.included.value()];
+    const byCreators = this.byCreators();
+    if (byCreators) return [...byCreators, ...this.included.value()];
     return this.incomplete() ? this.included.value() : undefined;
   });
   readonly topics = computed(() =>
@@ -27,7 +32,7 @@ export class Catalogue {
     return this.included.hasValue() && this.included.value().some((codelab) => codelab.id === id);
   }
 
-  /** Call it after publishing, so that the new codelab is there without a refresh. */
+  /** Call it after publishing or unpublishing, so that visitors need no refresh. */
   reload(): void {
     this.published.reload();
   }

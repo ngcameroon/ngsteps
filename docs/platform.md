@@ -65,3 +65,5 @@ replaces the demo app.
 6. Anyone who signs in can write a draft. Nothing is published until a reviewer approves it.
 7. A reviewer publishes a codelab as it is, or sends it back with comments. Reviewers cannot change
    the text. A published codelab stays online while its creator works on a new version (2026-12-17).
+8. Creators can unpublish their own codelabs, and reviewers any codelab, with a reason. The text goes
+   back to its creator as a draft (2026-12-17).

@@ -19,6 +19,9 @@ service cloud.firestore {
         && get(draftPath(request.resource.data.draftId)).data.status == 'review'
         && getAfter(draftPath(request.resource.data.draftId)).data.status == 'published'
         && getAfter(draftPath(request.resource.data.draftId)).data.publishedAs == codelab;
+      // Only together with the draft, so that its creator can see that it is gone.
+      allow delete: if (isReviewer() || isOwner(get(draftPath(resource.data.draftId)).data))
+        && !('publishedAs' in getAfter(draftPath(resource.data.draftId)).data);
     }
 
     // What creators work on. Only the person who writes one can see it, until it is sent for
@@ -35,6 +38,9 @@ service cloud.firestore {
         && (
           (isOwner(resource.data) && isCreatorsChange())
           || (resource.data.status == 'review' && isReviewer() && isReviewersChange(draft))
+          || (isUnpublished() && (isReviewer()
+            || (isOwner(resource.data) && resource.data.status != 'review'
+              && !changes().hasAny(['comments']))))
         );
       // A published codelab would stay online without anyone to look after it.
       allow delete: if isOwner(resource.data)
@@ -54,6 +60,15 @@ service cloud.firestore {
             && request.resource.data.status == 'draft'
             && changes().hasOnly(['status', 'updatedAt']))
         );
+    }
+
+    // Taken off the site. It becomes a draft again, and the text stays as it is.
+    function isUnpublished() {
+      return 'publishedAs' in resource.data
+        && !('publishedAs' in request.resource.data)
+        && request.resource.data.status == 'draft'
+        && changes().hasOnly(['status', 'updatedAt', 'comments', 'publishedAs'])
+        && !existsAfter(/databases/$(database)/documents/codelabs/$(resource.data.publishedAs));
     }
 
     // Reviewers never change the text itself.

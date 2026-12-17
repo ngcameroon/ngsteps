@@ -5,12 +5,14 @@ import {
   collection,
   collectionData,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   query,
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
   type FirestoreDataConverter,
 } from '@angular/fire/firestore';
@@ -22,6 +24,7 @@ import {
   type DraftContent,
   type DraftStatus,
   type DraftStep,
+  type ReviewComment,
 } from './draft';
 
 export const draftConverter: FirestoreDataConverter<Draft> = {
@@ -48,7 +51,8 @@ export const draftConverter: FirestoreDataConverter<Draft> = {
 @Injectable()
 export class Drafts {
   private readonly injector = inject(Injector);
-  private readonly drafts = collection(inject(Firestore), 'drafts');
+  private readonly firestore = inject(Firestore);
+  private readonly drafts = collection(this.firestore, 'drafts');
 
   /** Newest first. Keeps itself up to date. */
   ownedBy({ id }: Person): Observable<Draft[]> {
@@ -89,6 +93,21 @@ export class Drafts {
 
   async setStatus(id: string, status: DraftStatus): Promise<void> {
     await this.update(id, { status });
+  }
+
+  /** Takes it off the site. It becomes a draft again. Only reviewers may add comments. */
+  async unpublish(id: string, address: string, comments?: readonly ReviewComment[]): Promise<void> {
+    await this.run(() => {
+      const batch = writeBatch(this.firestore);
+      batch.delete(doc(this.firestore, 'codelabs', address));
+      batch.update(doc(this.drafts, id), {
+        status: 'draft',
+        publishedAs: deleteField(),
+        updatedAt: serverTimestamp(),
+        ...(comments && { comments }),
+      });
+      return batch.commit();
+    });
   }
 
   async remove(id: string): Promise<void> {

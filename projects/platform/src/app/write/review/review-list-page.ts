@@ -1,9 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { wholeMinutes, type Draft } from '../drafts/draft';
+import { PublishedList } from './published-list';
 import { Reviews } from './reviews';
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -20,7 +21,7 @@ function describeKind({ publishedAs, comments }: Draft): string | undefined {
 
 @Component({
   selector: 'app-review-list-page',
-  imports: [RouterLink, HlmBadge, HlmButton],
+  imports: [RouterLink, HlmBadge, HlmButton, PublishedList],
   template: `
     <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
       <a hlmBtn variant="ghost" size="sm" class="-ms-2" routerLink="/write">Your codelabs</a>
@@ -32,7 +33,7 @@ function describeKind({ publishedAs, comments }: Draft): string | undefined {
         change.
       </p>
 
-      @if (decision; as done) {
+      @if (decision(); as done) {
         <p role="status" class="next-line mt-8 px-4 py-3">
           @if (done.address; as address) {
             “{{ done.title }}” is published.
@@ -79,14 +80,16 @@ function describeKind({ publishedAs, comments }: Draft): string | undefined {
           Nothing is waiting. New codelabs appear here as soon as a creator sends them.
         </p>
       }
+      <app-published-list class="mt-16 block" (unpublished)="decision.set(undefined)" />
     </div>
   `,
 })
 export class ReviewListPage {
   private readonly reviews = inject(Reviews);
 
-  protected readonly decision = inject(Router).currentNavigation()?.extras.info as
-    Decision | undefined;
+  protected readonly decision = signal(
+    inject(Router).currentNavigation()?.extras.info as Decision | undefined,
+  );
   protected readonly waiting = rxResource({ stream: () => this.reviews.waiting() });
   protected readonly rows = computed(() =>
     (this.waiting.hasValue() ? this.waiting.value() : []).map((draft) => ({
