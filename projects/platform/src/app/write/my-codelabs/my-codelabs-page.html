@@ -1,0 +1,85 @@
+<div class="mx-auto min-h-[80svh] max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+  <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm">
+    <p><span class="text-muted-foreground">Signed in as</span> {{ account.person()?.name }}</p>
+    <div class="flex gap-1">
+      @if (isReviewer.hasValue() && isReviewer.value()) {
+        <a hlmBtn variant="outline" size="sm" routerLink="/write/review">
+          Review codelabs
+          @if (waiting.hasValue() && waiting.value().length > 0) {
+            <span hlmBadge class="tabular-nums">
+              {{ waiting.value().length }}<span class="sr-only"> waiting</span>
+            </span>
+          }
+        </a>
+      }
+      <button hlmBtn variant="ghost" size="sm" (click)="signOut()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+    <h1 class="text-4xl leading-none font-bold tracking-tighter sm:text-6xl">Your codelabs</h1>
+    <div class="flex flex-wrap gap-2 sm:gap-3">
+      <app-import-button
+        buttonClass="h-11 px-3 text-base sm:px-5"
+        [disabled]="busy()"
+        (chosen)="importFile($event)"
+      />
+      <button
+        hlmBtn
+        size="lg"
+        class="h-11 px-3 text-base sm:px-5"
+        [disabled]="busy()"
+        (click)="create()"
+      >
+        <ng-icon name="lucidePlus" aria-hidden="true" />
+        New codelab
+      </button>
+    </div>
+  </div>
+  <p role="alert" class="mt-4 font-medium empty:hidden">{{ problem() }}</p>
+
+  @if (drafts.error()) {
+    <p role="alert" class="mt-10">Your codelabs could not be loaded. Try again in a moment.</p>
+  } @else if (!drafts.hasValue()) {
+    <p role="status" class="text-muted-foreground mt-10">Loading…</p>
+  } @else if (codelabs().length > 0) {
+    @if (next(); as codelab) {
+      <app-next-up class="mt-10 block" [codelab]="codelab" />
+    }
+    @for (group of groups(); track group.stage) {
+      <section class="mt-12" [attr.aria-labelledby]="group.stage">
+        <h2 [id]="group.stage" class="text-xl font-bold tracking-tight">
+          {{ group.title }}
+          <span class="text-muted-foreground ms-1 font-normal tabular-nums">{{
+            group.codelabs.length
+          }}</span>
+        </h2>
+        <ul class="mt-3 divide-y border-y">
+          @for (codelab of group.codelabs; track codelab.id) {
+            <li><app-codelab-row [codelab]="codelab" /></li>
+          }
+        </ul>
+      </section>
+    }
+  } @else {
+    <section class="squared-paper mt-10 rounded-xl border p-6 sm:p-10">
+      <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Your first one starts here</h2>
+      <ol class="mt-8 grid max-w-3xl gap-2 text-lg leading-snug">
+        <li class="next-line px-5 py-4">
+          <b>Write it.</b> Pick one small thing that someone can build in twenty minutes.
+        </li>
+        <li class="bg-background text-muted-foreground px-5 py-4 sm:ms-12">
+          <b>A reviewer reads it.</b> They publish it, or tell you what to change.
+        </li>
+        <li class="bg-background text-muted-foreground px-5 py-4 sm:ms-24">
+          <b>Everyone can follow it.</b> It appears in the list of codelabs, with your name on it.
+        </li>
+      </ol>
+      <p class="mt-8">
+        <a routerLink="/codelabs/tour" class="bg-background underline underline-offset-4"
+          >See what a codelab can contain</a
+        >
+      </p>
+    </section>
+  }
+</div>

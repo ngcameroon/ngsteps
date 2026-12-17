@@ -4,7 +4,7 @@ import { SITE_NAME } from '../site';
 import { Account } from './account/account';
 import { SignInPage } from './account/sign-in-page';
 import { Drafts } from './drafts/drafts';
-import { MyCodelabsPage } from './drafts/my-codelabs-page';
+import { MyCodelabsPage } from './my-codelabs/my-codelabs-page';
 import type { EditorPage } from './editor/editor-page';
 import { provideFirebase } from './firebase';
 import { ReviewListPage } from './review/review-list-page';

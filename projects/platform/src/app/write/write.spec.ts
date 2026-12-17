@@ -195,6 +195,28 @@ describe('writing area', () => {
       expect(harness.routeNativeElement!.textContent).toContain('Forms that help');
     });
 
+    it('groups the codelabs, and starts with the next thing to do', async () => {
+      drafts.add('a', { ...complete, title: 'Not yet', summary: '' });
+      const comments = [{ step: -1, title: '', text: 'Clearer title.' }];
+      drafts.add('b', { ...complete, title: 'Came back', steps: [step, step], comments });
+      drafts.add('c', { ...complete, title: 'Sent', status: 'review' });
+      drafts.add('d', { ...complete, title: 'Live', status: 'published', publishedAs: 'live' });
+      const page = (await open('/write')).routeNativeElement!;
+      const next = page.querySelector('app-next-up')!;
+      expect(next.textContent).toContain('Came back');
+      expect(next.querySelector('a')?.getAttribute('href')).toBe('/write/b');
+      const groups = [...page.querySelectorAll('section[aria-labelledby] h2 + ul')].map((list) => [
+        list.previousElementSibling?.textContent?.trim().replace(/\s+/g, ' '),
+        ...[...list.querySelectorAll('h3')].map((title) => title.textContent?.trim()),
+      ]);
+      expect(groups).toEqual([
+        ['Also writing 1', 'Not yet'],
+        ['In review 1', 'Sent'],
+        ['Published 1', 'Live'],
+      ]);
+      expect(page.querySelector('a[href="/codelabs/live"]')).toBeTruthy();
+    });
+
     it('adds, moves and deletes steps, and can undo the deletion', async () => {
       drafts.add('a', { steps: [step] });
       const harness = await open('/write/a');
