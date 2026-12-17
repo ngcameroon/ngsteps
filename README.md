@@ -32,9 +32,9 @@ The platform uses the built libraries, so build both before serving it. See
 ### The writing area
 
 Creators sign in at `/write`, through Firebase, and write there one step at a time. The editor is [Tiptap](https://tiptap.dev), but what is saved is Markdown.
-Text that the editor cannot show without losing something is edited as Markdown. Until a real project is set in
-[firebase-config.ts](projects/platform/src/app/firebase-config.ts), the app uses Firebase's emulator, which
-makes pretend accounts on your own computer. Start it in a second terminal:
+Text that the editor cannot show without losing something is edited as Markdown. While developing, the
+app uses Firebase's emulators (see [firebase-config.ts](projects/platform/src/app/firebase-config.ts)), which
+keep pretend accounts and codelabs on your own computer. Start it in a second terminal:
 
 ```bash
 npm run emulators
@@ -56,7 +56,11 @@ empty.
 Published codelabs are read from Firestore's web address, so that learners do not download Firebase.
 
 Who may read and change what is decided by [firestore.rules](firestore.rules). Run
-`npm run test:rules` after changing them.
+`npm run test:rules` after changing them. `npm run deploy:rules` puts them online; it needs
+`npx firebase-tools@16 login` first, and a database that already exists.
+
+Production builds use the real project. To try that on your computer, run
+`npx ng serve platform --configuration production`.
 
 ## Usage
 

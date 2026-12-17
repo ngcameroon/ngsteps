@@ -9,6 +9,7 @@
     "test": "ng test",
     "test:rules": "npx firebase-tools@16 emulators:exec --only firestore --project demo-ngsteps \"node --test firestore.rules.test.mjs\"",
     "emulators": "npx firebase-tools@16 emulators:start --project demo-ngsteps",
+    "deploy:rules": "npx firebase-tools@16 deploy --only firestore:rules --project your-project",
     "emulators:reviewer": "node tools/make-reviewers.mjs"
   },
   "private": true,
