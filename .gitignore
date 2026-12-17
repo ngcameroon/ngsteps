@@ -46,5 +46,9 @@ Thumbs.db
 # Upstream claat source kept locally for reference (Apache 2.0)
 /reference/
 
+# Firebase
+/.firebase/
+*-debug.log
+
 # Nx cache, created by the Spartan command-line tool
 /.nx/

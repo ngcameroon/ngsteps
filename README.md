@@ -29,6 +29,16 @@ npx ng serve platform
 The platform uses the built libraries, so build both before serving it. See
 [docs/platform.md](docs/platform.md) for what it is and where it is going.
 
+### The writing area
+
+Creators sign in at `/write`, through Firebase. Until a real project is set in
+[firebase.ts](projects/platform/src/app/write/firebase.ts), the app uses Firebase's emulator, which
+makes pretend accounts on your own computer. Start it in a second terminal:
+
+```bash
+npm run emulators
+```
+
 ## Usage
 
 ```ts

@@ -38,6 +38,7 @@ import { SITE_NAME } from '../site';
             <nav aria-labelledby="footer-write">
               <h2 id="footer-write" class="font-semibold">Write</h2>
               <ul>
+                <li><a routerLink="/write">Your codelabs</a></li>
                 <li><a routerLink="/codelabs/claat-sample">How to write a codelab</a></li>
                 <li><a routerLink="/codelabs/tour">What a codelab can contain</a></li>
               </ul>

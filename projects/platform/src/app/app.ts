@@ -28,6 +28,7 @@ import { Theme } from './theme';
       </a>
       <nav aria-label="Main" class="flex items-center gap-1">
         <a hlmBtn variant="ghost" routerLink="/codelabs">Codelabs</a>
+        <a hlmBtn variant="ghost" routerLink="/write">Write</a>
         <button
           hlmBtn
           variant="ghost"

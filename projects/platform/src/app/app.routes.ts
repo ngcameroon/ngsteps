@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./codelab/codelab-page').then((m) => m.CodelabPage),
   },
   {
+    // Loaded on its own, because it brings Firebase with it.
+    path: 'write',
+    loadChildren: () => import('./write/write.routes').then((m) => m.writeRoutes),
+  },
+  {
     path: '**',
     title: `Page not found | ${SITE_NAME}`,
     loadComponent: () => import('./not-found').then((m) => m.NotFound),
