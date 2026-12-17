@@ -1,64 +1,72 @@
-# Viewer
+# @ngx-codelabs/viewer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Shows a codelab in your Angular app, one step at a time. It remembers the reader's place, works with
+the keyboard and on phones, and follows your colours. Part of
+[ngSteps](https://github.com/ngcameroon/ngsteps).
 
-## Code scaffolding
+> Not on npm yet.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Usage
 
-```bash
-ng generate component component-name
+```ts
+import { Component } from '@angular/core';
+import { parseCodelab } from '@ngx-codelabs/core';
+import { CodelabViewer, StepQueryParam } from '@ngx-codelabs/viewer';
+
+@Component({
+  selector: 'app-lab',
+  imports: [CodelabViewer, StepQueryParam],
+  template: `
+    <cl-codelab-viewer
+      [codelab]="codelab"
+      assetBaseUrl="/my-lab"
+      stepQueryParam
+      persistProgress
+    />
+  `,
+})
+export class Lab {
+  // The text of your Markdown file.
+  codelab = parseCodelab(markdown);
+}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- `stepQueryParam` (optional) keeps the step in the URL as `?step=2`. Needs the Angular router.
+- `persistProgress` (optional) remembers the reader's place and finished steps in `localStorage`.
+  Provide your own `ProgressStore` to save them elsewhere.
+- `[trackProgress]="false"` (optional) never marks steps as done, for a preview.
 
-```bash
-ng generate --help
+The viewer fills the window. To put it under your own header, give its container a height and set
+`--cl-height: 100%` on it.
+
+### Colours and fonts
+
+The viewer is black and white by default. Every shade follows one colour, so this is usually all
+you need to match your brand:
+
+```css
+:root {
+  color-scheme: light dark;
+  --cl-primary: light-dark(#1a56c4, #8fb5ff);
+  --cl-on-primary: light-dark(#ffffff, #0d1b36); /* text on buttons */
+  --cl-font: 'Your Font', sans-serif;
+  --cl-code-font: 'Your Code Font', monospace;
+}
 ```
 
-## Building
+Pick a primary colour that is readable as text on the page background. The viewer downloads no
+fonts and uses the system font by default; ngSteps uses
+[Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/). Single shades can be changed
+too; see [codelab-viewer.css](https://github.com/ngcameroon/ngsteps/blob/main/projects/ngx-codelabs/viewer/src/lib/viewer/codelab-viewer.css) for the list.
 
-To build the library, run:
+### Code blocks
 
-```bash
-ng build viewer
+A code block can name its file and emphasise lines. claat ignores both.
+
+````md
+```ts title="src/app/counter.ts" {3,8-10}
 ```
+````
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/viewer
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Code is coloured with [Shiki](https://shiki.style), which the browser downloads only when a step
+has code. Provide your own `CodeHighlighter` to use something else.

@@ -1,4 +1,4 @@
-ngx-codelabs
+ngSteps and ngx-codelabs
 
 This project is not affiliated with or endorsed by Google.
 
@@ -7,5 +7,5 @@ are derived from Codelabs management & hosting tools (claat):
   https://github.com/googlecodelabs/tools
   Copyright 2016 Google Inc. Licensed under the Apache License, Version 2.0.
 
-The demo codelab in projects/demo/public/codelabs/claat-sample is an unmodified
+The codelab in projects/platform/public/content/claat-sample is an unmodified
 copy of that project's sample (sample/codelab.md and its image).
