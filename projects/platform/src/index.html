@@ -10,13 +10,26 @@
       name="description"
       content="Learn Angular by building, with step-by-step codelabs written by Angular developers."
     />
-    <!-- What a shared link shows. -->
+    <!-- What a shared link shows. Pages that know better replace these: see page-meta.ts. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://steps.ngcameroon.com/previews/site.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:site_name" content="ngSteps" />
     <meta property="og:title" content="ngSteps: learn Angular by building" />
     <meta
       property="og:description"
       content="Step-by-step Angular codelabs, free from Angular Cameroon."
     />
+    <!-- Before anything is shown, so that the page does not flash. See theme.ts. -->
+    <script>
+      try {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   </head>
   <body>

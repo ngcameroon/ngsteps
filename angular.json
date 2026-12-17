@@ -17,7 +17,10 @@
           "options": {
             "tsConfig": "projects/ngx-codelabs/core/tsconfig.lib.json",
             "outputPath": "dist/ngx-codelabs/core",
-            "allowedNonPeerDependencies": ["markdown-it", "parse5"]
+            "allowedNonPeerDependencies": [
+              "markdown-it",
+              "parse5"
+            ]
           },
           "configurations": {
             "production": {},
@@ -89,14 +92,31 @@
                 "input": "projects/platform/public"
               }
             ],
-            "styles": ["projects/platform/src/styles.css"]
+            "styles": [
+              "projects/platform/src/styles.css"
+            ],
+            "server": "projects/platform/src/main.server.ts",
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "steps.ngcameroon.com",
+                "localhost"
+              ]
+            },
+            "ssr": {
+              "entry": "projects/platform/src/server.ts"
+            },
+            "loader": {
+              ".wasm": "binary",
+              ".ttf": "binary"
+            }
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "550kB",
                   "maximumError": "1MB"
                 },
                 {

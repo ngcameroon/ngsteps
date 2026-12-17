@@ -1,11 +1,13 @@
 import { provideHttpClient, type HttpRequest } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { RESPONSE_INIT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Title } from '@angular/platform-browser';
-import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
+import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import catalogue from '../../public/catalogue.json';
 import { routes } from './app.routes';
+import { RouteMeta } from './page-meta';
 import { STAIRS } from './landing/staircase/staircase';
 import { filterCodelabs, totalMinutes, type CodelabSummary } from './catalogue/codelab-summary';
 
@@ -45,11 +47,16 @@ describe('filterCodelabs', () => {
 
 describe('platform', () => {
   let http: HttpTestingController;
+  // What a server would answer with.
+  let response: ResponseInit;
 
   beforeEach(() => {
+    response = {};
     TestBed.configureTestingModule({
       providers: [
+        { provide: RESPONSE_INIT, useValue: response },
         provideRouter(routes, withComponentInputBinding()),
+        { provide: TitleStrategy, useExisting: RouteMeta },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -157,12 +164,16 @@ describe('platform', () => {
     // Not whenStable(), which would wait for the request that the next line answers.
     const request = await vi.waitFor(() => {
       TestBed.tick();
-      return http.expectOne('/codelabs/one/codelab.md');
+      return http.expectOne('/content/one/codelab.md');
     });
     request.flush('id: t\n\n# Tour\n\n## Start\n\nHi');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Tour');
     expect(TestBed.inject(Title).getTitle()).toContain('Title one');
+    const tag = (name: string) => TestBed.inject(Meta).getTag(`property="og:${name}"`)?.content;
+    expect(tag('title')).toBe('Title one');
+    expect(tag('image')).toBe('https://steps.ngcameroon.com/previews/one.png');
+    expect(tag('url')).toBe('https://steps.ngcameroon.com/codelabs/one');
   });
 
   it('lists what creators published first', async () => {
@@ -215,11 +226,31 @@ describe('platform', () => {
     await harness.navigateByUrl('/codelabs/forms-that-help');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement!.textContent).toContain('could not be loaded');
+    // Search engines then try again, instead of forgetting it.
+    expect(response.status).toBe(503);
+  });
+
+  it('gives each step its own title and address', async () => {
+    await RouterTestingHarness.create('/codelabs/one?step=2');
+    http.expectOne('/catalogue.json').flush(codelabs);
+    answerPublished();
+    const request = await vi.waitFor(() => {
+      TestBed.tick();
+      return http.expectOne('/content/one/codelab.md');
+    });
+    request.flush('id: t\n\n# Tour\n\n## Start\n\nHi\n\n## Go on\n\nMore');
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Title).getTitle()).toBe('Go on: Title one | ngSteps'),
+    );
+    expect(document.querySelector<HTMLLinkElement>('link[rel=canonical]')?.href).toBe(
+      'https://steps.ngcameroon.com/codelabs/one?step=2',
+    );
   });
 
   it('says so when the codelab does not exist', async () => {
     const harness = await open('/codelabs/nope');
     expect(harness.routeNativeElement?.textContent).toContain("This page doesn't exist");
-    http.expectNone('/codelabs/nope/codelab.md');
+    http.expectNone('/content/nope/codelab.md');
+    expect(response.status).toBe(404);
   });
 });

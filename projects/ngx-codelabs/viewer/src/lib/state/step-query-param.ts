@@ -1,4 +1,5 @@
-import { Directive, computed, effect, inject, input, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Directive, PLATFORM_ID, computed, effect, inject, input, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CodelabViewer } from '../viewer/codelab-viewer';
@@ -27,6 +28,8 @@ export class StepQueryParam {
     return value !== null && /^[1-9]\d*$/.test(value) ? Number(value) : null;
   });
 
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   private lastUrlStep: number | null = null;
   /** Step number this directive is navigating to. */
   private pending: number | null = null;
@@ -47,6 +50,8 @@ export class StepQueryParam {
       this.pending = null;
     }
 
+    // A server would answer with a redirect.
+    if (!this.isBrowser) return;
     const target = this.viewer.stepIndex() + 1;
     if (target === urlStep || target === this.pending) return;
     // Filling in or correcting the URL should not add a history entry.

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { injectSetStatus } from './server-response';
 
 @Component({
   selector: 'app-not-found',
@@ -15,4 +16,8 @@ import { HlmButton } from '@spartan-ng/helm/button';
     </div>
   `,
 })
-export class NotFound {}
+export class NotFound {
+  constructor() {
+    injectSetStatus()(404);
+  }
+}

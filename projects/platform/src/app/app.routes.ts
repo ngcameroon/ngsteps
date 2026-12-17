@@ -11,6 +11,10 @@ export const routes: Routes = [
   {
     path: 'codelabs',
     title: `All codelabs | ${SITE_NAME}`,
+    data: {
+      description:
+        'Find a free Angular codelab by level and topic. Follow the steps and finish with something that works.',
+    },
     loadComponent: () => import('./catalogue/catalogue-page').then((m) => m.CataloguePage),
   },
   {

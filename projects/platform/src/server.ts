@@ -1,0 +1,54 @@
+import {
+  AngularNodeAppEngine,
+  createNodeRequestHandler,
+  isMainModule,
+  writeResponseToNodeResponse,
+} from '@angular/ssr/node';
+import express from 'express';
+import { join } from 'node:path';
+import { findCodelab, loadCodelabs } from './server/codelabs';
+import { SITE_PREVIEW, drawPreview, toPreview } from './server/preview';
+import { toSitemap } from './server/sitemap';
+
+const browserDistFolder = join(import.meta.dirname, '../browser');
+
+const app = express();
+const angularApp = new AngularNodeAppEngine();
+
+app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect: false }));
+
+app.get('/sitemap.xml', async (_, res) => {
+  const sitemap = toSitemap(await loadCodelabs());
+  res.set('Cache-Control', 'public, max-age=3600').type('application/xml').send(sitemap);
+});
+
+// The pictures of shared links.
+app.get('/previews/:name.png', async (req, res) => {
+  const { name } = req.params;
+  const codelab = name === 'site' ? undefined : await findCodelab(name);
+  if (name !== 'site' && !codelab) {
+    res.sendStatus(404);
+    return;
+  }
+  const picture = await drawPreview(codelab ? toPreview(codelab) : SITE_PREVIEW);
+  res.set('Cache-Control', 'public, max-age=86400').type('png').send(Buffer.from(picture));
+});
+
+// Everything else is a page.
+app.use((req, res, next) => {
+  angularApp
+    .handle(req)
+    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .catch(next);
+});
+
+if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  const port = process.env['PORT'] || 4000;
+  app.listen(port, (error) => {
+    if (error) throw error;
+    console.log(`ngSteps is at http://localhost:${port}`);
+  });
+}
+
+/** For `ng serve`, the build, and hosts that start the server themselves. */
+export const reqHandler = createNodeRequestHandler(app);

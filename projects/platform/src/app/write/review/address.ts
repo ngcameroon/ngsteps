@@ -1,4 +1,4 @@
-/** The codelabs that come with the site, in `public/codelabs`. */
+/** The codelabs that come with the site, in `public/content`. */
 export const INCLUDED = ['signal-counter', 'tour', 'claat-sample'];
 
 /** The part of the public address that names the codelab, made from its title. */

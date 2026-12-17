@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
 import { parseCodelab } from '@ngx-codelabs/core';
 import { CodelabViewer, StepQueryParam } from '@ngx-codelabs/viewer';
 import { Catalogue } from '../catalogue/catalogue';
 import { publishedUrl, readCodelab } from '../catalogue/published';
 import { NotFound } from '../not-found';
-import { SITE_NAME } from '../site';
+import { PageMeta } from '../page-meta';
+import { injectSetStatus } from '../server-response';
+import { SITE_NAME, stepPath } from '../site';
 
 @Component({
   selector: 'app-codelab-page',
@@ -39,8 +40,8 @@ import { SITE_NAME } from '../site';
 })
 export class CodelabPage {
   readonly id = input.required<string>();
+  readonly step = input<string>();
 
-  private readonly title = inject(Title);
   protected readonly catalogue = inject(Catalogue);
 
   private readonly summary = computed(() =>
@@ -53,7 +54,8 @@ export class CodelabPage {
   );
 
   private readonly included = computed(() => this.catalogue.isIncluded(this.id()));
-  protected readonly baseUrl = computed(() => `/codelabs/${encodeURIComponent(this.id())}`);
+  // Not below /codelabs: a folder with the same address as the page confuses some hosts.
+  protected readonly baseUrl = computed(() => `/content/${encodeURIComponent(this.id())}`);
   protected readonly codelab = httpResource.text(
     () => {
       if (!this.summary()) return undefined;
@@ -63,9 +65,27 @@ export class CodelabPage {
   );
 
   constructor() {
+    const pageMeta = inject(PageMeta);
+    const setStatus = injectSetStatus();
     effect(() => {
-      const name = this.missing() ? 'Page not found' : this.summary()?.title;
-      if (name) this.title.setTitle(`${name} | ${SITE_NAME}`);
+      const summary = this.summary();
+      if (!summary) {
+        if (this.missing()) pageMeta.describe({ title: `Page not found | ${SITE_NAME}`, path: '' });
+        return;
+      }
+      const steps = this.codelab.hasValue() ? this.codelab.value().steps : [];
+      const step = Math.max(0, Math.min((Number(this.step()) || 1) - 1, steps.length - 1));
+      // Each step is a page of its own for search engines.
+      const name = step > 0 ? `${steps[step].title}: ${summary.title}` : summary.title;
+      pageMeta.describe({
+        title: `${name} | ${SITE_NAME}`,
+        description: summary.summary,
+        path: stepPath(this.id(), step),
+        picture: `/previews/${encodeURIComponent(this.id())}.png`,
+      });
+    });
+    effect(() => {
+      if (this.failed()) setStatus(503);
     });
   }
 }

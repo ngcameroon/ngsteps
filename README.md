@@ -62,6 +62,21 @@ Who may read and change what is decided by [firestore.rules](firestore.rules). R
 Production builds use the real project. To try that on your computer, run
 `npx ng serve platform --configuration production`.
 
+### Search engines and shared links
+
+The pages that learners see are made on a server (`src/server.ts`), so that search engines can read
+them. The server also draws the picture of each shared link at `/previews/<codelab>.png`, and lists
+every step in `/sitemap.xml`. The writing area only runs in the browser. `ng serve` does all of this
+too. To try the finished server:
+
+```bash
+npx ng build platform
+npm run serve:ssr:platform
+```
+
+The server only answers for the addresses in `allowedHosts` in [angular.json](angular.json). Add an
+address there, or in the environment variable `NG_ALLOWED_HOSTS`, when the site moves.
+
 ## Usage
 
 ```ts
