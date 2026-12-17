@@ -63,3 +63,5 @@ replaces the demo app.
    platform launches.
 5. Accounts and codelabs are stored in Firebase, through AngularFire (2026-12-17).
 6. Anyone who signs in can write a draft. Nothing is published until a reviewer approves it.
+7. A reviewer publishes a codelab as it is, or sends it back with comments. Reviewers cannot change
+   the text. A published codelab stays online while its creator works on a new version (2026-12-17).

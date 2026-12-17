@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, type HttpRequest } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
@@ -60,9 +60,28 @@ describe('platform', () => {
   async function open(url: string) {
     const harness = await RouterTestingHarness.create(url);
     http.expectOne('/catalogue.json').flush(codelabs);
+    answerPublished();
     await harness.fixture.whenStable();
     return harness;
   }
+
+  const isList = (request: HttpRequest<unknown>) => request.url.endsWith('/documents/codelabs');
+  const answerPublished = (documents?: object[]) => http.expectOne(isList).flush({ documents });
+  const text = (stringValue: string) => ({ stringValue });
+  const list = (values: object[]) => ({ arrayValue: { values } });
+  /** As Firestore's web address returns it. */
+  const published = {
+    name: 'projects/p/databases/(default)/documents/codelabs/forms-that-help',
+    fields: {
+      title: text('Forms that help'),
+      summary: text('You build a form.'),
+      author: text('Rose'),
+      level: text('beginner'),
+      topics: list([text('Forms')]),
+      angularVersion: text('22'),
+      stepMinutes: list([{ integerValue: '2' }, { integerValue: '3' }]),
+    },
+  };
 
   it('lets visitors build an app on the landing page', async () => {
     const harness = await open('/');
@@ -134,6 +153,7 @@ describe('platform', () => {
   it('opens a codelab and names the page after it', async () => {
     const harness = await RouterTestingHarness.create('/codelabs/one');
     http.expectOne('/catalogue.json').flush(codelabs);
+    answerPublished();
     // Not whenStable(), which would wait for the request that the next line answers.
     const request = await vi.waitFor(() => {
       TestBed.tick();
@@ -143,6 +163,58 @@ describe('platform', () => {
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Tour');
     expect(TestBed.inject(Title).getTitle()).toContain('Title one');
+  });
+
+  it('lists what creators published first', async () => {
+    const harness = await RouterTestingHarness.create('/codelabs');
+    http.expectOne('/catalogue.json').flush(codelabs);
+    answerPublished([published]);
+    await harness.fixture.whenStable();
+    const cards = [...harness.routeNativeElement!.querySelectorAll('article')];
+    expect(cards.length).toBe(3);
+    expect(cards[0].textContent).toContain('Forms that help');
+    expect(cards[0].querySelector('.time')?.textContent?.trim()).toBe('5min');
+    expect(cards[0].querySelector('a')?.getAttribute('href')).toBe('/codelabs/forms-that-help');
+  });
+
+  it('shows a codelab that a creator published', async () => {
+    const harness = await RouterTestingHarness.create('/codelabs/forms-that-help');
+    http.expectOne('/catalogue.json').flush(codelabs);
+    answerPublished([published]);
+    const request = await vi.waitFor(() => {
+      TestBed.tick();
+      return http.expectOne((one) => one.url.endsWith('/codelabs/forms-that-help'));
+    });
+    const step = (title: string) => ({
+      mapValue: {
+        fields: {
+          title: text(title),
+          minutes: { integerValue: '2' },
+          body: text('Type **this**.'),
+        },
+      },
+    });
+    const steps = list([step('Start'), step('Finish')]);
+    request.flush(JSON.stringify({ ...published, fields: { ...published.fields, steps } }));
+    await harness.fixture.whenStable();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('h1')?.textContent).toBe('Forms that help');
+    expect(page.querySelector('strong')?.textContent).toBe('this');
+  });
+
+  it('keeps the other codelabs when the published ones cannot be loaded', async () => {
+    const harness = await RouterTestingHarness.create('/codelabs');
+    http.expectOne('/catalogue.json').flush(codelabs);
+    http.expectOne(isList).error(new ProgressEvent('error'));
+    await harness.fixture.whenStable();
+    const page = harness.routeNativeElement!;
+    expect(page.querySelectorAll('article').length).toBe(2);
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('could not be loaded');
+
+    // It may well exist, so it must not say that it does not.
+    await harness.navigateByUrl('/codelabs/forms-that-help');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement!.textContent).toContain('could not be loaded');
   });
 
   it('says so when the codelab does not exist', async () => {

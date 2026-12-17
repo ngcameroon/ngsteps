@@ -7,6 +7,9 @@ import { Drafts } from './drafts/drafts';
 import { MyCodelabsPage } from './drafts/my-codelabs-page';
 import type { EditorPage } from './editor/editor-page';
 import { provideFirebase } from './firebase';
+import { ReviewListPage } from './review/review-list-page';
+import type { ReviewPage } from './review/review-page';
+import { Reviews } from './review/reviews';
 
 const signedIn: CanActivateFn = async (_, { url }) => {
   const account = inject(Account);
@@ -15,6 +18,13 @@ const signedIn: CanActivateFn = async (_, { url }) => {
   return (
     !!account.person() || router.createUrlTree(['/write/sign-in'], { queryParams: { next: url } })
   );
+};
+
+const reviewer: CanActivateFn = async () => {
+  const person = inject(Account).person();
+  const reviews = inject(Reviews);
+  const router = inject(Router);
+  return (!!person && (await reviews.isReviewer(person))) || router.createUrlTree(['/write']);
 };
 
 export const writePages: Routes = [
@@ -27,6 +37,26 @@ export const writePages: Routes = [
     canActivate: [signedIn],
   },
   {
+    path: 'review',
+    canActivate: [signedIn],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: `Waiting for review | ${SITE_NAME}`,
+        component: ReviewListPage,
+        canActivate: [reviewer],
+      },
+      {
+        path: ':id',
+        title: `Review | ${SITE_NAME}`,
+        loadComponent: () => import('./review/review-page').then((m) => m.ReviewPage),
+        canActivate: [reviewer],
+        canDeactivate: [(page: ReviewPage) => page.canLeave()],
+      },
+    ],
+  },
+  {
     path: ':id',
     // Much larger than the other pages.
     loadComponent: () => import('./editor/editor-page').then((m) => m.EditorPage),
@@ -37,5 +67,5 @@ export const writePages: Routes = [
 
 /** The pages with what they need. Provided here, so that learners do not download Firebase. */
 export const writeRoutes: Routes = [
-  { path: '', providers: [provideFirebase(), Account, Drafts], children: writePages },
+  { path: '', providers: [provideFirebase(), Account, Drafts, Reviews], children: writePages },
 ];

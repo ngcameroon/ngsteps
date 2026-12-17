@@ -28,10 +28,12 @@ import {
   MAX_TOPICS,
   TOPICS,
   emptyContent,
+  findCommented,
   findProblems,
   type DraftContent,
   type DraftStatus,
   type DraftStep,
+  type ReviewComment,
 } from '../drafts/draft';
 import { Drafts } from '../drafts/drafts';
 import { ImportButton, type MarkdownFile } from '../import/import-button';
@@ -88,8 +90,20 @@ export class EditorPage {
     params: () => this.id(),
     loader: ({ params: id }) => this.store.load(id),
   });
-  private readonly status = signal<DraftStatus>('draft');
+  protected readonly status = signal<DraftStatus>('draft');
   protected readonly locked = computed(() => this.status() !== 'draft');
+
+  protected readonly publishedAs = signal<string | undefined>(undefined);
+  private readonly received = signal<readonly ReviewComment[]>([]);
+  protected readonly showComments = signal(true);
+  protected readonly comments = computed(() =>
+    this.received().map((comment) => {
+      const at = findCommented(comment, this.content().steps);
+      const title = comment.title.trim() || 'Untitled step';
+      const name = at === undefined ? title : at < 0 ? 'Details' : `Step ${at + 1}: ${title}`;
+      return { at, name, text: comment.text };
+    }),
+  );
 
   protected readonly content = signal<DraftContent>(emptyContent());
   protected readonly form = form(this.content, (path) => {
@@ -129,6 +143,8 @@ export class EditorPage {
       const content = { title, summary, level, topics, angularVersion, steps };
       this.saving.start(content);
       this.status.set(draft.status);
+      this.publishedAs.set(draft.publishedAs);
+      this.received.set(draft.comments);
       this.content.set(content);
       this.previewed.set(content);
     });
@@ -225,10 +241,6 @@ export class EditorPage {
     if (this.todo().length === 0) await this.changeStatus('review');
   }
 
-  protected async takeBack(): Promise<void> {
-    await this.changeStatus('draft');
-  }
-
   protected async deleteDraft(): Promise<void> {
     this.busy.set(true);
     this.problem.set('');
@@ -242,13 +254,19 @@ export class EditorPage {
     }
   }
 
-  private async changeStatus(status: DraftStatus): Promise<void> {
+  protected async changeStatus(status: DraftStatus): Promise<void> {
     this.busy.set(true);
     this.problem.set('');
     try {
       if (!(await this.saving.flush())) throw new Error('not saved');
       await this.store.setStatus(this.id(), status);
       this.status.set(status);
+      if (status === 'draft') {
+        // A reviewer may have answered while this page was open.
+        const now = await this.store.load(this.id());
+        this.publishedAs.set(now?.publishedAs);
+        this.received.set(now?.comments ?? []);
+      }
       this.triedToSend.set(false);
       // Undoing would change a codelab that is now locked.
       this.removed.set(undefined);

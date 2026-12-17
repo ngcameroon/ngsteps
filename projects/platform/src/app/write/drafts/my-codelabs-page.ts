@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { HlmBadge } from '@spartan-ng/helm/badge';
@@ -6,10 +6,18 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { Account } from '../account/account';
 import { ImportButton, type MarkdownFile } from '../import/import-button';
 import { importMarkdown, type Imported } from '../import/import-markdown';
-import { wholeMinutes } from './draft';
+import { Reviews } from '../review/reviews';
+import { wholeMinutes, type Draft } from './draft';
 import { Drafts } from './drafts';
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+function describeState({ status, comments, publishedAs }: Draft): string {
+  if (status === 'review') return 'In review';
+  if (status === 'published') return 'Published';
+  if (comments.length > 0) return 'Changes asked';
+  return publishedAs ? 'New version' : 'Draft';
+}
 
 @Component({
   selector: 'app-my-codelabs-page',
@@ -18,7 +26,12 @@ const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyl
     <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
       <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm">
         <p><span class="text-muted-foreground">Signed in as</span> {{ account.person()?.name }}</p>
-        <button hlmBtn variant="ghost" size="sm" (click)="signOut()">Sign out</button>
+        <div class="flex gap-1">
+          @if (isReviewer.hasValue() && isReviewer.value()) {
+            <a hlmBtn variant="outline" size="sm" routerLink="/write/review">Review codelabs</a>
+          }
+          <button hlmBtn variant="ghost" size="sm" (click)="signOut()">Sign out</button>
+        </div>
       </div>
       <div class="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <h1 class="text-4xl leading-none font-bold tracking-tighter sm:text-6xl">Your codelabs</h1>
@@ -63,8 +76,8 @@ const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyl
                   {{ draft.steps }}, {{ draft.minutes }} min. Changed {{ draft.changed }}.
                 </p>
               </div>
-              <span hlmBadge [variant]="draft.inReview ? 'default' : 'outline'">{{
-                draft.inReview ? 'In review' : 'Draft'
+              <span hlmBadge [variant]="draft.state === 'Draft' ? 'outline' : 'default'">{{
+                draft.state
               }}</span>
             </li>
           }
@@ -89,7 +102,13 @@ const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyl
 export class MyCodelabsPage {
   protected readonly account = inject(Account);
   private readonly store = inject(Drafts);
+  private readonly reviews = inject(Reviews);
   private readonly router = inject(Router);
+
+  protected readonly isReviewer = resource({
+    params: () => this.account.person() ?? undefined,
+    loader: ({ params: person }) => this.reviews.isReviewer(person),
+  });
 
   protected readonly busy = signal(false);
   protected readonly problem = signal('');
@@ -104,7 +123,7 @@ export class MyCodelabsPage {
       steps: draft.steps.length === 1 ? '1 step' : `${draft.steps.length} steps`,
       minutes: draft.steps.reduce((sum, step) => sum + wholeMinutes(step.minutes), 0),
       changed: dates.format(draft.updatedAt),
-      inReview: draft.status === 'review',
+      state: describeState(draft),
     })),
   );
 

@@ -32,5 +32,9 @@ export class LandingPage {
       count: this.catalogue.codelabs()?.filter((codelab) => codelab.level === level).length,
     })),
   );
-  protected readonly featured = computed(() => this.catalogue.codelabs()?.slice(0, 3) ?? []);
+  protected readonly featured = computed(() => {
+    const codelabs = this.catalogue.codelabs() ?? [];
+    const first = codelabs.filter((codelab) => codelab.id === 'signal-counter');
+    return [...first, ...codelabs.filter((codelab) => !first.includes(codelab))].slice(0, 3);
+  });
 }

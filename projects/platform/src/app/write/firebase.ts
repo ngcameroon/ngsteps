@@ -1,26 +1,12 @@
 import { makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
-import { initializeApp, provideFirebaseApp, type FirebaseOptions } from '@angular/fire/app';
+import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { connectAuthEmulator, getAuth, provideAuth } from '@angular/fire/auth';
 import { connectFirestoreEmulator, getFirestore, provideFirestore } from '@angular/fire/firestore';
-
-/**
- * Which Firebase project to use. These values are not secret: every visitor's browser gets them.
- * What people may read and write is decided by the security rules.
- *
- * A project whose ID starts with "demo-" does not exist online. The app then uses the emulators on
- * this computer; start them with `npm run emulators`.
- */
-const config: FirebaseOptions = {
-  apiKey: 'demo',
-  authDomain: 'demo-ngsteps.firebaseapp.com',
-  projectId: 'demo-ngsteps',
-};
-
-const usesEmulators = config.projectId!.startsWith('demo-');
+import { firebaseConfig, usesEmulators } from '../firebase-config';
 
 export function provideFirebase(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    provideFirebaseApp(() => initializeApp(config)),
+    provideFirebaseApp(() => initializeApp(firebaseConfig)),
     provideAuth(() => {
       const auth = getAuth();
       if (usesEmulators) {

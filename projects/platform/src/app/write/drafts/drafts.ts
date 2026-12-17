@@ -16,14 +16,31 @@ import {
 } from '@angular/fire/firestore';
 import { map, type Observable } from 'rxjs';
 import type { Person } from '../account/account';
-import { emptyContent, type Draft, type DraftContent, type DraftStatus } from './draft';
+import {
+  emptyContent,
+  type Draft,
+  type DraftContent,
+  type DraftStatus,
+  type DraftStep,
+} from './draft';
 
-const converter: FirestoreDataConverter<Draft> = {
+export const draftConverter: FirestoreDataConverter<Draft> = {
   toFirestore: (draft) => draft as DocumentData,
-  // The security rules check the shape, so it is not checked again here.
   fromFirestore: (snapshot) => {
     const data = snapshot.data({ serverTimestamps: 'estimate' });
-    return { ...data, id: snapshot.id, updatedAt: data['updatedAt'].toMillis() } as Draft;
+    return {
+      ...data,
+      id: snapshot.id,
+      updatedAt: data['updatedAt'].toMillis(),
+      comments: data['comments'] ?? [],
+      // The security rules check everything except what is inside these lists.
+      topics: data['topics'].filter((topic: unknown) => typeof topic === 'string'),
+      steps: data['steps'].map((step: Partial<DraftStep> | null) => ({
+        title: String(step?.title ?? ''),
+        minutes: Number(step?.minutes ?? 0),
+        body: String(step?.body ?? ''),
+      })),
+    } as Draft;
   },
 };
 
@@ -35,7 +52,7 @@ export class Drafts {
 
   /** Newest first. Keeps itself up to date. */
   ownedBy({ id }: Person): Observable<Draft[]> {
-    const owned = query(this.drafts.withConverter(converter), where('ownerId', '==', id));
+    const owned = query(this.drafts.withConverter(draftConverter), where('ownerId', '==', id));
     return this.run(() => collectionData(owned)).pipe(
       map((drafts) => [...drafts].sort((a, b) => b.updatedAt - a.updatedAt)),
     );
@@ -44,7 +61,9 @@ export class Drafts {
   /** Undefined when it does not exist or belongs to someone else; the rules do not say which. */
   async load(id: string): Promise<Draft | undefined> {
     try {
-      const snapshot = await this.run(() => getDoc(doc(this.drafts, id).withConverter(converter)));
+      const snapshot = await this.run(() =>
+        getDoc(doc(this.drafts, id).withConverter(draftConverter)),
+      );
       return snapshot.data();
     } catch (error) {
       if ((error as { code?: string }).code === 'permission-denied') return undefined;

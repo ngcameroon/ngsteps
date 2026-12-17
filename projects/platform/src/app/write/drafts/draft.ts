@@ -37,8 +37,20 @@ export interface DraftContent {
   steps: DraftStep[];
 }
 
-/** `review`: the creator has sent it and cannot change it until it comes back. */
-export type DraftStatus = 'draft' | 'review';
+/**
+ * `review`: the creator has sent it and cannot change it until it comes back.
+ * `published`: a reviewer approved it, and everyone can read it.
+ */
+export type DraftStatus = 'draft' | 'review' | 'published';
+
+/** What a reviewer wants to see changed. */
+export interface ReviewComment {
+  /** Position of the step when it was reviewed, or -1 for the details of the codelab. */
+  readonly step: number;
+  /** The step's title at that moment, because steps can be moved afterwards. */
+  readonly title: string;
+  readonly text: string;
+}
 
 export interface Draft extends DraftContent {
   readonly id: string;
@@ -47,6 +59,18 @@ export interface Draft extends DraftContent {
   readonly status: DraftStatus;
   /** Milliseconds since 1970. */
   readonly updatedAt: number;
+  /** From the last time it was sent back. */
+  readonly comments: readonly ReviewComment[];
+  /** Its address among the public codelabs. Stays when the creator starts changing it again. */
+  readonly publishedAs?: string;
+}
+
+/** A codelab that a reviewer approved, as it is stored. Its ID is its address on the site. */
+export interface PublishedCodelab extends DraftContent {
+  readonly draftId: string;
+  readonly author: string;
+  /** So that cards can be shown without loading the steps. */
+  readonly stepMinutes: readonly number[];
 }
 
 export function emptyContent(): DraftContent {
@@ -99,6 +123,23 @@ export function toSummary(id: string, author: string, content: DraftContent): Co
   };
 }
 
+/** What everyone gets to read once it is approved. The security rules want an exact copy. */
+export function toPublished(draft: Draft): PublishedCodelab {
+  const { id, author, title, summary, level, topics, angularVersion, steps } = draft;
+  const stepMinutes = steps.map((step) => wholeMinutes(step.minutes));
+  return {
+    draftId: id,
+    author,
+    title,
+    summary,
+    level,
+    topics,
+    angularVersion,
+    steps,
+    stepMinutes,
+  };
+}
+
 export interface Problem {
   /** Position of the step, or -1 for the details of the codelab. */
   readonly step: number;
@@ -124,6 +165,16 @@ export function findProblems(content: DraftContent): Problem[] {
     else if (hasStepHeading(step)) add('use ### for headings. ## starts a new step.');
   });
   return problems;
+}
+
+/** Where the step that a comment is about is now. Undefined when it was deleted or renamed. */
+export function findCommented(
+  comment: ReviewComment,
+  steps: readonly DraftStep[],
+): number | undefined {
+  if (comment.step < 0 || steps[comment.step]?.title === comment.title) return comment.step;
+  const moved = steps.findIndex((step) => step.title === comment.title);
+  return moved < 0 ? undefined : moved;
 }
 
 /** Whether the text would be split into more than one step. */

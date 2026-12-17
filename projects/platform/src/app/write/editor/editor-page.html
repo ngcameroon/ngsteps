@@ -10,9 +10,9 @@
         {{ content().title.trim() || 'Untitled codelab' }}
       </h1>
       @if (locked()) {
-        <p class="text-sm">In review</p>
-        <button hlmBtn variant="outline" [disabled]="busy()" (click)="takeBack()">
-          Take it back
+        <p class="text-sm">{{ status() === 'review' ? 'In review' : 'Published' }}</p>
+        <button hlmBtn variant="outline" [disabled]="busy()" (click)="changeStatus('draft')">
+          {{ status() === 'review' ? 'Take it back' : 'Change it' }}
         </button>
       } @else {
         <p role="status" class="text-muted-foreground text-sm">
@@ -35,10 +35,60 @@
     @if (problem()) {
       <p role="alert" class="next-line px-4 py-3 font-medium sm:px-6">{{ problem() }}</p>
     }
-    @if (locked()) {
+    @if (status() === 'review') {
       <p class="next-line px-4 py-3 sm:px-6">
         A reviewer reads it before it is published. You can't change it while it is in review.
       </p>
+    } @else if (publishedAs(); as address) {
+      <p class="next-line px-4 py-3 sm:px-6">
+        {{
+          locked()
+            ? 'Everyone can read this codelab.'
+            : 'Everyone keeps seeing the published version until a reviewer approves this one.'
+        }}
+        <a [routerLink]="['/codelabs', address]" class="underline underline-offset-4"
+          >See what is published</a
+        >
+      </p>
+    }
+    @if (!locked() && comments().length > 0) {
+      <section
+        aria-labelledby="comments"
+        class="next-line max-h-64 shrink-0 overflow-y-auto border-t px-4 py-3 sm:px-6"
+      >
+        <div class="flex items-center justify-between gap-4">
+          <h2 id="comments" class="font-bold">What the reviewer asks you to change</h2>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="sm"
+            [attr.aria-expanded]="showComments()"
+            (click)="showComments.set(!showComments())"
+          >
+            {{ showComments() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (showComments()) {
+          <ul class="mt-1 grid max-w-3xl gap-3 pb-1 text-sm leading-relaxed">
+            @for (comment of comments(); track $index) {
+              <li>
+                @if (comment.at !== undefined) {
+                  <button
+                    type="button"
+                    class="focus-visible:ring-ring cursor-pointer rounded-sm py-0.5 text-start font-semibold underline underline-offset-4 outline-none focus-visible:ring-2"
+                    (click)="select(comment.at)"
+                  >
+                    {{ comment.name }}
+                  </button>
+                } @else {
+                  <b>{{ comment.name }}</b>
+                }
+                <p class="wrap-break-word whitespace-pre-line">{{ comment.text }}</p>
+              </li>
+            }
+          </ul>
+        }
+      </section>
     }
     @if (imported(); as file) {
       <section
@@ -280,7 +330,7 @@
             </div>
           </fieldset>
 
-          @if (!locked()) {
+          @if (!locked() && !publishedAs()) {
             <div class="mt-auto border-t pt-5">
               @if (confirmingDelete()) {
                 <p class="font-medium">Delete this codelab and all its steps? There is no undo.</p>

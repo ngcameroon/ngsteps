@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { parseCodelab } from '@ngx-codelabs/core';
 import { CodelabViewer, StepQueryParam } from '@ngx-codelabs/viewer';
 import { Catalogue } from '../catalogue/catalogue';
+import { publishedUrl, readCodelab } from '../catalogue/published';
 import { NotFound } from '../not-found';
 import { SITE_NAME } from '../site';
 
@@ -13,7 +14,7 @@ import { SITE_NAME } from '../site';
   template: `
     @if (missing()) {
       <app-not-found />
-    } @else if (catalogue.failed() || codelab.error()) {
+    } @else if (failed()) {
       <p role="alert" class="p-6">This codelab could not be loaded. Try again in a moment.</p>
     } @else if (codelab.hasValue()) {
       @for (lab of [codelab.value()]; track lab) {
@@ -45,11 +46,20 @@ export class CodelabPage {
   private readonly summary = computed(() =>
     this.catalogue.codelabs()?.find((codelab) => codelab.id === this.id()),
   );
-  protected readonly missing = computed(() => !!this.catalogue.codelabs() && !this.summary());
+  private readonly notFound = computed(() => !!this.catalogue.codelabs() && !this.summary());
+  protected readonly missing = computed(() => this.notFound() && !this.catalogue.incomplete());
+  protected readonly failed = computed(
+    () => this.catalogue.failed() || this.notFound() || this.codelab.error() !== undefined,
+  );
+
+  private readonly included = computed(() => this.catalogue.isIncluded(this.id()));
   protected readonly baseUrl = computed(() => `/codelabs/${encodeURIComponent(this.id())}`);
   protected readonly codelab = httpResource.text(
-    () => (this.summary() ? `${this.baseUrl()}/codelab.md` : undefined),
-    { parse: (markdown) => parseCodelab(markdown) },
+    () => {
+      if (!this.summary()) return undefined;
+      return this.included() ? `${this.baseUrl()}/codelab.md` : publishedUrl(this.id());
+    },
+    { parse: (text) => (this.included() ? parseCodelab(text) : readCodelab(text)) },
   );
 
   constructor() {

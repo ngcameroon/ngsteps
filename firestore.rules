@@ -4,25 +4,98 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Anything that is not allowed below is refused.
 
-    // Unpublished codelabs. Only the person who writes one can see it.
+    // Who may review. Add people in the Firebase console: a document whose ID is the person's
+    // user ID (see Authentication). What is in the document does not matter.
+    match /reviewers/{person} {
+      allow get: if request.auth != null && request.auth.uid == person;
+    }
+
+    // What everyone can read. Only an exact copy of a reviewed draft gets in.
+    match /codelabs/{codelab} {
+      allow read: if true;
+      allow create, update: if isReviewer()
+        && (resource == null || resource.data.draftId == request.resource.data.draftId)
+        && isCopyOf(request.resource.data, get(draftPath(request.resource.data.draftId)).data)
+        && get(draftPath(request.resource.data.draftId)).data.status == 'review'
+        && getAfter(draftPath(request.resource.data.draftId)).data.status == 'published'
+        && getAfter(draftPath(request.resource.data.draftId)).data.publishedAs == codelab;
+    }
+
+    // What creators work on. Only the person who writes one can see it, until it is sent for
+    // review.
     match /drafts/{draft} {
-      allow read: if isOwner(resource.data);
+      allow read: if isOwner(resource.data)
+        || (resource.data.status == 'review' && isReviewer());
       allow create: if isOwner(request.resource.data)
         && request.resource.data.status == 'draft'
+        && !request.resource.data.keys().hasAny(['comments', 'publishedAs'])
         && isDraft(request.resource.data);
-      allow update: if isOwner(resource.data)
-        && isDraft(request.resource.data)
+      allow update: if isDraft(request.resource.data)
         && !changes().hasAny(['ownerId', 'author'])
+        && (
+          (isOwner(resource.data) && isCreatorsChange())
+          || (resource.data.status == 'review' && isReviewer() && isReviewersChange(draft))
+        );
+      // A published codelab would stay online without anyone to look after it.
+      allow delete: if isOwner(resource.data)
+        && resource.data.status == 'draft'
+        && !('publishedAs' in resource.data);
+    }
+
+    function isCreatorsChange() {
+      return !changes().hasAny(['comments', 'publishedAs'])
         && (
           // Writing, or sending it for review.
           (resource.data.status == 'draft'
             && request.resource.data.status in ['draft', 'review'])
-          // In review: it can be taken back, but not changed.
-          || (resource.data.status == 'review'
+          // Taking it back, or starting to change a published one. The text cannot change in the
+          // same step.
+          || (resource.data.status in ['review', 'published']
             && request.resource.data.status == 'draft'
             && changes().hasOnly(['status', 'updatedAt']))
         );
-      allow delete: if isOwner(resource.data) && resource.data.status == 'draft';
+    }
+
+    // Reviewers never change the text itself.
+    function isReviewersChange(draft) {
+      return (request.resource.data.status == 'draft'
+          && changes().hasOnly(['status', 'updatedAt', 'comments']))
+        || (request.resource.data.status == 'published'
+          && changes().hasOnly(['status', 'updatedAt', 'comments', 'publishedAs'])
+          // The address of a published codelab never changes.
+          && resource.data.get('publishedAs', request.resource.data.publishedAs)
+            == request.resource.data.publishedAs
+          && isPublishedNow(request.resource.data.publishedAs, draft));
+    }
+
+    function isPublishedNow(codelab, draft) {
+      let after = getAfter(/databases/$(database)/documents/codelabs/$(codelab)).data;
+      return after.draftId == draft && after.publishedAt == request.time;
+    }
+
+    function isCopyOf(data, draft) {
+      return data.keys().hasOnly([
+          'draftId', 'publishedAt', 'stepMinutes',
+          'author', 'title', 'summary', 'level', 'topics', 'angularVersion', 'steps'
+        ])
+        && data.publishedAt == request.time
+        && data.stepMinutes is list && data.stepMinutes.size() == draft.steps.size()
+        && data.author == draft.author
+        && data.title == draft.title
+        && data.summary == draft.summary
+        && data.level == draft.level
+        && data.topics == draft.topics
+        && data.angularVersion == draft.angularVersion
+        && data.steps == draft.steps;
+    }
+
+    function draftPath(draft) {
+      return /databases/$(database)/documents/drafts/$(draft);
+    }
+
+    function isReviewer() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/reviewers/$(request.auth.uid));
     }
 
     function isOwner(data) {
@@ -40,8 +113,11 @@ service cloud.firestore {
     function isDraft(data) {
       return data.keys().hasOnly([
           'ownerId', 'author', 'status', 'updatedAt',
-          'title', 'summary', 'level', 'topics', 'angularVersion', 'steps'
+          'title', 'summary', 'level', 'topics', 'angularVersion', 'steps',
+          'comments', 'publishedAs'
         ])
+        && data.get('comments', []) is list && data.get('comments', []).size() <= 100
+        && isText(data.get('publishedAs', ''), 80)
         && data.updatedAt == request.time
         && isText(data.author, 200)
         && isText(data.title, 100)

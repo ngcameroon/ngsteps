@@ -52,6 +52,11 @@ import { LEVELS, LEVEL_LABELS, filterCodelabs } from './codelab-summary';
       </search>
 
       <p class="text-muted-foreground mt-8 text-sm" role="status">{{ status() }}</p>
+      @if (catalogue.incomplete() && !catalogue.failed()) {
+        <p role="alert" class="mt-2 text-sm font-medium">
+          Some codelabs could not be loaded. Refresh the page in a moment to see them all.
+        </p>
+      }
 
       @if (found().length > 0) {
         <ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

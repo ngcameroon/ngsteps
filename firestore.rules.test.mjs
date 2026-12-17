@@ -18,8 +18,11 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 
+// Set by `emulators:exec`.
+const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8085').split(':');
 let env;
 const as = (id) => env.authenticatedContext(id).firestore();
 const draft = (changes = {}) => ({
@@ -35,12 +38,31 @@ const draft = (changes = {}) => ({
   steps: [{ title: 'One', minutes: 1, body: '' }],
   ...changes,
 });
+const copy = (changes = {}) => {
+  const { ownerId, status, updatedAt, ...content } = draft();
+  return {
+    ...content,
+    draftId: 'sent',
+    stepMinutes: [1],
+    publishedAt: serverTimestamp(),
+    ...changes,
+  };
+};
+/** What the app does when a reviewer approves, with one thing wrong if needed. */
+function publish(person, { id = 'sent', address = 'a-lab', codelab = {}, draft = {} } = {}) {
+  const firestore = as(person);
+  const batch = writeBatch(firestore);
+  const changes = { ...now, status: 'published', publishedAs: address, comments: [], ...draft };
+  batch.set(doc(firestore, 'codelabs', address), copy({ draftId: id, ...codelab }));
+  batch.update(doc(firestore, 'drafts', id), changes);
+  return batch.commit();
+}
 const now = { updatedAt: serverTimestamp() };
 
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-ngsteps',
-    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 },
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host, port: Number(port) },
   });
 });
 after(() => env.cleanup());
@@ -49,6 +71,12 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (context) => {
     await setDoc(doc(context.firestore(), 'drafts/a'), draft());
     await setDoc(doc(context.firestore(), 'drafts/sent'), draft({ status: 'review' }));
+    await setDoc(
+      doc(context.firestore(), 'drafts/live'),
+      draft({ status: 'published', publishedAs: 'live' }),
+    );
+    await setDoc(doc(context.firestore(), 'codelabs/live'), copy({ draftId: 'live' }));
+    await setDoc(doc(context.firestore(), 'reviewers/rose'), {});
   });
 });
 
@@ -110,7 +138,91 @@ test('only the owner deletes a draft', async () => {
   await assertSucceeds(deleteDoc(doc(as('ada'), 'drafts/a')));
 });
 
-test('everything else is closed', async () => {
+const comments = [{ step: 0, title: 'One', text: 'Say why.' }];
+
+test('reviewers read what is in review, and nothing else', async () => {
+  await assertSucceeds(getDoc(doc(as('rose'), 'drafts/sent')));
+  await assertSucceeds(
+    getDocs(query(collection(as('rose'), 'drafts'), where('status', '==', 'review'))),
+  );
+  await assertFails(getDoc(doc(as('rose'), 'drafts/a')));
+  await assertFails(getDocs(collection(as('rose'), 'drafts')));
+  await assertFails(
+    getDocs(query(collection(as('eve'), 'drafts'), where('status', '==', 'review'))),
+  );
+});
+
+test('reviewers send drafts back with comments, without changing the text', async () => {
+  const back = { ...now, status: 'draft', comments };
+  await assertFails(updateDoc(doc(as('eve'), 'drafts/sent'), back));
+  await assertFails(updateDoc(doc(as('ada'), 'drafts/sent'), back));
+  await assertFails(updateDoc(doc(as('rose'), 'drafts/a'), back));
+  await assertFails(updateDoc(doc(as('rose'), 'drafts/sent'), { ...back, title: 'Mine' }));
+  await assertSucceeds(updateDoc(doc(as('rose'), 'drafts/sent'), back));
+  // The creator can now write again, but not change what the reviewer said.
+  await assertSucceeds(updateDoc(doc(as('ada'), 'drafts/sent'), { ...now, title: 'Better' }));
+  await assertFails(updateDoc(doc(as('ada'), 'drafts/sent'), { ...now, comments: [] }));
+});
+
+test('only reviewers publish', async () => {
+  await assertFails(publish('ada'));
+  await assertFails(publish('eve'));
+  await assertSucceeds(publish('rose'));
+  await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'codelabs/a-lab')));
+});
+
+test('only an exact copy of a draft in review is published', async () => {
+  await assertFails(publish('rose', { id: 'a' }));
+  await assertFails(publish('rose', { codelab: { title: 'Something else' } }));
+  await assertFails(publish('rose', { codelab: { author: 'Rose' } }));
+  await assertFails(publish('rose', { codelab: { steps: [] } }));
+  await assertFails(publish('rose', { codelab: { stepMinutes: [] } }));
+  await assertFails(publish('rose', { codelab: { extra: true } }));
+  await assertFails(publish('rose', { draft: { title: 'Something else' } }));
+});
+
+test('the draft and the published codelab change together', async () => {
+  const published = { ...now, status: 'published', publishedAs: 'a-lab' };
+  await assertFails(updateDoc(doc(as('rose'), 'drafts/sent'), published));
+  await assertFails(setDoc(doc(as('rose'), 'codelabs/a-lab'), copy()));
+  await assertFails(publish('rose', { draft: { publishedAs: 'elsewhere' } }));
+});
+
+test('a published codelab is not replaced by another one, or moved', async () => {
+  await assertFails(publish('rose', { address: 'live' }));
+  await assertSucceeds(updateDoc(doc(as('ada'), 'drafts/live'), { ...now, status: 'draft' }));
+  await assertSucceeds(updateDoc(doc(as('ada'), 'drafts/live'), { ...now, status: 'review' }));
+  await assertFails(publish('rose', { id: 'live', address: 'new-address' }));
+  await assertSucceeds(publish('rose', { id: 'live', address: 'live' }));
+});
+
+test('creators change a published codelab as a draft, and cannot delete it', async () => {
+  const live = doc(as('ada'), 'drafts/live');
+  await assertFails(updateDoc(live, { ...now, title: 'Changed' }));
+  await assertFails(updateDoc(live, { ...now, status: 'draft', title: 'Changed' }));
+  await assertFails(deleteDoc(live));
+  await assertSucceeds(updateDoc(live, { ...now, status: 'draft' }));
+  await assertFails(deleteDoc(live));
+  await assertFails(updateDoc(live, { ...now, publishedAs: 'other' }));
+});
+
+test('everyone reads published codelabs, and nobody changes them directly', async () => {
+  const visitor = env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDocs(collection(visitor, 'codelabs')));
+  for (const person of ['ada', 'rose']) {
+    await assertFails(updateDoc(doc(as(person), 'codelabs/live'), { title: 'Changed' }));
+    await assertFails(deleteDoc(doc(as(person), 'codelabs/live')));
+  }
+});
+
+test('people see whether they are a reviewer, but cannot become one', async () => {
+  await assertSucceeds(getDoc(doc(as('ada'), 'reviewers/ada')));
+  await assertFails(getDoc(doc(as('ada'), 'reviewers/rose')));
   await assertFails(setDoc(doc(as('ada'), 'reviewers/ada'), { yes: true }));
+  await assertFails(setDoc(doc(as('rose'), 'reviewers/ada'), { yes: true }));
+  await assertFails(addDoc(collection(as('ada'), 'drafts'), draft({ publishedAs: 'live' })));
+});
+
+test('everything else is closed', async () => {
   await assertFails(getDoc(doc(as('ada'), 'anything/else')));
 });

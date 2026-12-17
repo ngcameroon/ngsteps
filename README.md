@@ -33,7 +33,7 @@ The platform uses the built libraries, so build both before serving it. See
 
 Creators sign in at `/write`, through Firebase, and write there one step at a time. The editor is [Tiptap](https://tiptap.dev), but what is saved is Markdown.
 Text that the editor cannot show without losing something is edited as Markdown. Until a real project is set in
-[firebase.ts](projects/platform/src/app/write/firebase.ts), the app uses Firebase's emulator, which
+[firebase-config.ts](projects/platform/src/app/firebase-config.ts), the app uses Firebase's emulator, which
 makes pretend accounts on your own computer. Start it in a second terminal:
 
 ```bash
@@ -41,6 +41,19 @@ npm run emulators
 ```
 
 The emulator forgets everything when it stops. It needs Java.
+
+Reviewers read what creators send, at `/write/review`, then publish it or send it back with
+comments. To become one on the emulator, sign in once, then run:
+
+```bash
+npm run emulators:reviewer
+```
+
+On the real project, add reviewers in the Firebase console. Copy the person's **User UID** from
+Authentication, then make a document with that ID in the Firestore collection `reviewers`. It can be
+empty.
+
+Published codelabs are read from Firestore's web address, so that learners do not download Firebase.
 
 Who may read and change what is decided by [firestore.rules](firestore.rules). Run
 `npm run test:rules` after changing them.
