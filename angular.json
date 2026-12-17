@@ -109,6 +109,9 @@
             "loader": {
               ".wasm": "binary",
               ".ttf": "binary"
+            },
+            "define": {
+              "FIREBASE_CONFIG": "undefined"
             }
           },
           "configurations": {

@@ -56,11 +56,15 @@ empty.
 Published codelabs are read from Firestore's web address, so that learners do not download Firebase.
 
 Who may read and change what is decided by [firestore.rules](firestore.rules). Run
-`npm run test:rules` after changing them. `npm run deploy:rules` puts them online; it needs
-`npx firebase-tools@16 login` first, and a database that already exists.
+`npm run test:rules` after changing them. `npm run deploy:rules` puts them online. Before the
+first time, sign in with `npx firebase-tools@16 login`, choose your project with
+`npx firebase-tools@16 use --add`, and create the database in the Firebase console.
 
-Production builds use the real project. To try that on your computer, run
-`npx ng serve platform --configuration production`.
+### Your own Firebase project
+
+The emulators are used unless a build is given a real project. Copy `.env.example` to `.env.local`
+and fill it in, then run `npm run build:platform`, or `npm run serve:production` to try it on your
+computer. On a host, set the environment variable `FIREBASE_WEBAPP_CONFIG` instead.
 
 ### Search engines and shared links
 
@@ -70,7 +74,7 @@ every step in `/sitemap.xml`. The writing area only runs in the browser. `ng ser
 too. To try the finished server:
 
 ```bash
-npx ng build platform
+npm run build:platform
 npm run serve:ssr:platform
 ```
 

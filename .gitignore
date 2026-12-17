@@ -52,3 +52,7 @@ Thumbs.db
 
 # Nx cache, created by the Spartan command-line tool
 /.nx/
+
+# Which Firebase project this copy uses
+.env.local
+.firebaserc
