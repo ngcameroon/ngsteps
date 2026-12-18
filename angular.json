@@ -112,7 +112,8 @@
               ".ttf": "binary"
             },
             "define": {
-              "FIREBASE_CONFIG": "undefined"
+              "FIREBASE_CONFIG": "undefined",
+              "BUILD_ID": "undefined"
             }
           },
           "configurations": {

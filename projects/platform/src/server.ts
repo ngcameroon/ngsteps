@@ -7,6 +7,7 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { usesEmulators } from './app/firebase-config';
+import { BUILD, VERSION_PATH } from './app/updates';
 import { findCodelab, loadCodelabs } from './server/codelabs';
 import { SITE_PREVIEW, drawPreview, toPreview } from './server/preview';
 import { SIGN_IN_PATH, forwardSignIn } from './server/sign-in';
@@ -20,6 +21,19 @@ const angularApp = new AngularNodeAppEngine();
 app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect: false }));
 
 if (!usesEmulators) app.use(SIGN_IN_PATH, (req, res, next) => forwardSignIn(req, res).catch(next));
+
+// Which version is online, for tabs that stayed open. See app/updates.ts.
+app.get(VERSION_PATH, (_, res) => {
+  res.set('Cache-Control', 'no-store').json({ build: BUILD ?? null });
+});
+
+// A script or style that is not there belongs to an older version. A short answer is enough. Not
+// with `ng serve`, which serves its own files.
+if (BUILD !== undefined) {
+  app.get(/\.(?:js|mjs|css|map)$/, (_, res) => {
+    res.sendStatus(404);
+  });
+}
 
 app.get('/sitemap.xml', async (_, res) => {
   const sitemap = toSitemap(await loadCodelabs());

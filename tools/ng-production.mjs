@@ -27,6 +27,9 @@ const options = [
   'production',
   '--define',
   `FIREBASE_CONFIG=${JSON.stringify(config)}`,
+  // Different for each build, so that open tabs notice a newer version. See app/updates.ts.
+  '--define',
+  `BUILD_ID=${JSON.stringify(Date.now().toString(36))}`,
 ];
 // Not through a shell, which would change the quotes.
 spawn(
