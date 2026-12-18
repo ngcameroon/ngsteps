@@ -105,7 +105,7 @@ Firebase keeps one account per email address. When someone has a Google and a Gi
 same address, the second button they use is refused once, then added to the account of the first, so
 that both open the same account.
 
-- [ ] **Check:** with an account that already signed in with Google, sign in with GitHub, then with
+- [x] **Check:** with an account that already signed in with Google, sign in with GitHub, then with
       Google. Afterwards, both buttons open the same drafts.
 
 ## 5. Before telling people
