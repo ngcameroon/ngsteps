@@ -101,8 +101,12 @@ Google and GitHub name the address that receives the sign-in. The server passes
 - [x] **You:** fill in Branding in Google Cloud, with the privacy and terms pages, and verify the
       domain in Search Console. Google verified the brand on 2026-12-18, so it shows ngSteps.
 
-A Google and a GitHub account with the same email address cannot both sign in: Firebase keeps one
-account per address, and the site asks to use the other button. Linking them is still to be built.
+Firebase keeps one account per email address. When someone has a Google and a GitHub account with the
+same address, the second button they use is refused once, then added to the account of the first, so
+that both open the same account.
+
+- [ ] **Check:** with an account that already signed in with Google, sign in with GitHub, then with
+      Google. Afterwards, both buttons open the same drafts.
 
 ## 5. Before telling people
 

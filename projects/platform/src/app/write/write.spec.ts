@@ -5,7 +5,7 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import catalogue from '../../../public/catalogue.json';
 import { Catalogue } from '../catalogue/catalogue';
-import { Account, explainSignInError, type Person } from './account/account';
+import { Account, explainSignInError, shouldLink, type Person } from './account/account';
 import {
   emptyContent,
   type Draft,
@@ -168,6 +168,20 @@ describe('writing area', () => {
     expect(explainSignInError('auth/popup-closed-by-user')).toBeUndefined();
     expect(explainSignInError('auth/popup-blocked')).toContain('pop-ups');
     expect(explainSignInError('something new')).toContain('Try again');
+  });
+
+  it('names the other button when the email address already has an account', () => {
+    const message = explainSignInError('auth/account-exists-with-different-credential', 'github');
+    expect(message).toContain('already has an account with Google');
+    expect(message).toContain('GitHub is added to it');
+  });
+
+  it('only joins the accounts of one email address, from the other provider', () => {
+    const fromGithub = { provider: 'github', email: 'ada@example.com' } as const;
+    expect(shouldLink(fromGithub, 'google', 'Ada@Example.com')).toBe(true);
+    expect(shouldLink(fromGithub, 'google', 'someone@example.com')).toBe(false);
+    expect(shouldLink(fromGithub, 'github', 'ada@example.com')).toBe(false);
+    expect(shouldLink({ provider: 'github' }, 'google', 'ada@example.com')).toBe(true);
   });
 
   describe('editor', () => {
