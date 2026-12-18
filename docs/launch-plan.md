@@ -80,8 +80,22 @@ From then on, **every push to `main` goes live**, and every other branch gets a 
 - [ ] Wait for the certificate, usually a few minutes.
 - [ ] **You:** limit the Firebase API key in Google Cloud, under APIs & Services, Credentials, Browser
       key. Allow only these websites: `https://steps.ngcameroon.com/*`,
-      `https://<project>.firebaseapp.com/*`, `https://*.vercel.app/*` and `http://localhost:4200/*`.
+      `https://<project>.firebaseapp.com/*`, `https://ngsteps.vercel.app/*` and `http://localhost:4200/*`.
 - [ ] **Check:** share a codelab in WhatsApp and LinkedIn, and look at the title and picture.
+
+### Sign in under the site's address
+
+Google and GitHub name the address that receives the sign-in. The server passes
+`steps.ngcameroon.com/__/auth/…` on to Firebase, so that it can be the site's own. In this order:
+
+- [ ] **You:** in Google Cloud, APIs & Services, Credentials, open the OAuth client called "Web client
+      (auto created by Google Service)". Add `https://steps.ngcameroon.com/__/auth/handler` to its
+      Authorized redirect URIs, and keep the one that is there.
+- [ ] **You:** in GitHub, Settings, Developer settings, OAuth Apps, open the app of ngSteps. Set its
+      Authorization callback URL to `https://steps.ngcameroon.com/__/auth/handler`.
+- [ ] **You:** in `FIREBASE_WEBAPP_CONFIG`, in Vercel and in `.env.local`, change `authDomain` to
+      `steps.ngcameroon.com`. Then redeploy in Vercel.
+- [ ] **Check:** sign in with Google and with GitHub, on the site and with `npm run serve:production`.
 
 ## 5. Before telling people
 

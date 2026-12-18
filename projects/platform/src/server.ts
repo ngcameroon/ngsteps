@@ -6,8 +6,10 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { usesEmulators } from './app/firebase-config';
 import { findCodelab, loadCodelabs } from './server/codelabs';
 import { SITE_PREVIEW, drawPreview, toPreview } from './server/preview';
+import { SIGN_IN_PATH, forwardSignIn } from './server/sign-in';
 import { toSitemap } from './server/sitemap';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -16,6 +18,8 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect: false }));
+
+if (!usesEmulators) app.use(SIGN_IN_PATH, (req, res, next) => forwardSignIn(req, res).catch(next));
 
 app.get('/sitemap.xml', async (_, res) => {
   const sitemap = toSitemap(await loadCodelabs());
