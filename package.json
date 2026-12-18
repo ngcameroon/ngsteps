@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "build:platform": "node tools/ng-production.mjs build",
+    "build:site": "ng build @ngx-codelabs/core && ng build @ngx-codelabs/viewer && npm run build:platform",
     "serve:production": "node tools/ng-production.mjs serve",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
@@ -16,6 +17,9 @@
     "serve:ssr:platform": "node dist/platform/server/server.mjs"
   },
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "packageManager": "npm@11.12.1",
   "dependencies": {
     "@angular/cdk": "^22.3.4",

@@ -1,97 +1,111 @@
 # Launch plan
 
-How ngSteps goes online, on Firebase App Hosting. Drafted 2026-12-17 and checked against Firebase's
-documentation that day.
+How ngSteps goes online without paying anything. Drafted 2026-12-17, moved to Vercel's free plan on
+2026-12-18.
 
-**You** means whoever owns the Firebase project. **Code** means a change in this repository.
+**You** means whoever owns the Firebase project and the Vercel account. **Code** means a change in
+this repository.
 
-## 1. Before paying for anything
+| Part                    | Where                             | Cost                                                  |
+| ----------------------- | --------------------------------- | ----------------------------------------------------- |
+| The site and its server | Vercel, free Hobby plan           | Free. Past a limit, it stops until the next month     |
+| Sign-in and database    | Firebase, free Spark plan         | Free. Past a daily limit, it stops until the next day |
+| The domain              | Namecheap, with its DNS at Vercel | Already paid                                          |
 
-These work on the free Spark plan.
+Vercel's free plan is for "personal or non-commercial use". ngSteps is free for everyone, so it fits.
+Its monthly limits include 1 million function calls and 100 GB of traffic.
 
-- [ ] **You:** create the Firestore database. Standard edition, ID `(default)`, production mode, location
-      **europe-west4 (Netherlands)**. It cannot be moved later. App Hosting's only European location is
-      the same one, so the site and its data sit together.
-- [ ] **You:** put the [security rules](../firestore.rules) online: `npm run deploy:rules`, or paste
-      them in the console under Firestore, Rules.
+## 1. Firebase (free)
+
+- [x] **You:** create the Firestore database. Standard edition, ID `(default)`, production mode,
+      location europe-west4. It cannot be moved later.
+- [x] **You:** put the [security rules](../firestore.rules) online: `npm run deploy:rules`.
+- [x] **You:** turn on deletion protection for the database.
 - [ ] **You:** add `steps.ngcameroon.com` under Authentication, Settings, Authorized domains.
 - [ ] **You:** sign in once with `npm run serve:production`, then add yourself to the `reviewers`
       collection. See the [development guide](development.md#reviewing).
 - [ ] **Check:** write, send, publish and unpublish one codelab on the real project. Someone who is not
       signed in can read published codelabs, and nothing else.
 
-## 2. Turn on the paid plan safely
+## 2. Prepare the repository
 
-App Hosting needs the Blaze plan, which is pay-as-you-go with a
-[free amount each month](https://firebase.google.com/docs/app-hosting/costs). The free amount covers
-2 million requests and 10 GB of traffic, among other limits.
+- [x] **Code:** [vercel.json](../vercel.json) builds the two libraries, then the site. Files of the
+      site are served as they are, and every other address goes to the server in
+      [api/index.mjs](../api/index.mjs).
+- [x] **Code:** the server answers on `*.vercel.app` and `steps.ngcameroon.com`, and refuses other
+      addresses.
+- [x] **Check:** build it, and run it the way Vercel does, on a computer.
+- [ ] **Code:** push to GitHub. Vercel builds from there.
 
-- [ ] **You:** upgrade the project to Blaze.
-- [ ] **You:** set a budget with email alerts in Google Cloud, for example at $1, $5 and $10. **An alert
-      does not stop the spending.** The limit on servers in step 3 is what keeps it small.
-- [ ] **You:** limit the API key in Google Cloud, under APIs & Services, Credentials. Allow only these
-      websites: `steps.ngcameroon.com`, the project's `firebaseapp.com` address, the `hosted.app`
-      address from step 4, and `localhost`.
+## 3. First deployment
 
-## 3. Prepare the repository
+- [ ] **You:** at vercel.com, in the same account that has `ngcameroon.com`, choose **Add New**,
+      **Project**, and import `ngcameroon/ngsteps` from GitHub. Allow Vercel to see that repository if
+      it asks.
+- [ ] **You:** before pressing Deploy:
 
-- [ ] **Code:** add `apphosting.yaml` with our own build and start commands. App Hosting's automatic
-      build does not document Angular workspaces with several projects, and ours has three that must be
-      built in order.
-- [ ] **Code:** in the same file, allow at most 2 servers at once. The default is 100. Keep the minimum
-      at 0, so that a quiet site costs nothing. The first visitor after a quiet time then waits a few
-      seconds longer.
-- [ ] **Code:** allow the `hosted.app` address, or the server refuses to answer there.
-- [ ] **Check:** build and start the site on a computer with exactly those commands.
+  | Setting                    | Value                                                       |
+  | -------------------------- | ----------------------------------------------------------- |
+  | Project name               | `ngsteps`                                                   |
+  | Framework preset           | Other. `vercel.json` sets the rest                          |
+  | Root directory             | `./`                                                        |
+  | Environment variable name  | `FIREBASE_WEBAPP_CONFIG`                                    |
+  | Environment variable value | The text after `=` in your `.env.local`, without the quotes |
 
-## 4. First deployment
+  The value names our Firebase project. It is not secret, but it stays out of Git.
 
-- [ ] **You:** in the console, open Hosting & Serverless, App Hosting, Get started.
-
-  | It asks for | Answer |
-  |---|---|
-  | Region | europe-west4 |
-  | Repository | `ngcameroon/ngsteps` |
-  | Root directory | `/` |
-  | Live branch | `main` |
-  | Automatic rollouts | On. **Every push to `main` then goes live** |
-  | Web app | The existing one, if it offers it. Otherwise set `FIREBASE_WEBAPP_CONFIG` by hand |
-
-- [ ] **You:** add the new `hosted.app` address to Authorized domains, so that sign-in works there.
-- [ ] **Check**, on the `hosted.app` address:
+- [ ] **You:** press Deploy. The first build takes a few minutes. If it fails, copy the error from the
+      build log.
+- [ ] **You:** add the new `.vercel.app` address to Firebase's Authorized domains, so that sign-in works
+      there.
+- [ ] **Check**, on the `.vercel.app` address:
   - [ ] The home page, the list and a lesson open, also with JavaScript turned off.
+  - [ ] A lesson that comes with the site opens directly, without going through the list. The server
+        fetches the site's own files from the page's address, so this can only be tried online.
   - [ ] Signing in works with Google and with GitHub.
   - [ ] A codelab can be written, reviewed, published and unpublished.
   - [ ] `/sitemap.xml` and `/previews/site.png` open.
   - [ ] A page that does not exist answers with 404.
 
-## 5. Connect the domain
+From then on, **every push to `main` goes live**, and every other branch gets a preview address.
 
-- [ ] **You:** in the backend's Settings, choose Add custom domain and enter `steps.ngcameroon.com`.
-- [ ] **You:** add the DNS records it shows, where `ngcameroon.com` is managed, then press Verify.
-      Never remove the `_acme-challenge` record: the certificate needs it.
-- [ ] Wait. DNS and the certificate can each take up to 24 hours.
+## 4. Connect the domain
+
+- [ ] **You:** in the `ngsteps` project, open **Settings**, **Domains**, and add `steps.ngcameroon.com`.
+      Because Vercel already runs the DNS of `ngcameroon.com`, it usually needs nothing else.
+  - If it asks for a DNS record, add it under the team's Domains, `ngcameroon.com`, DNS Records. Type
+    only `steps` as the name.
+  - The existing `*` record stays. Never change the nameservers at Namecheap: ngcameroon.com would go
+    offline.
+- [ ] Wait for the certificate, usually a few minutes.
+- [ ] **You:** limit the Firebase API key in Google Cloud, under APIs & Services, Credentials, Browser
+      key. Allow only these websites: `https://steps.ngcameroon.com/*`,
+      `https://<project>.firebaseapp.com/*`, `https://*.vercel.app/*` and `http://localhost:4200/*`.
 - [ ] **Check:** share a codelab in WhatsApp and LinkedIn, and look at the title and picture.
 
-## 6. Before telling people
+## 5. Before telling people
 
 - [ ] At least five real codelabs. Two of the three that come with the site are about writing codelabs.
 - [ ] A privacy page and simple terms: what is stored about creators, and who may use their text.
 - [ ] Decide who reviews, and how creators hear about the answer. The site sends no email yet.
-- [ ] Back up the database on a schedule.
+- [ ] A second person with access to the Firebase project and the Vercel account.
 - [ ] Add the site to Google Search Console and submit the sitemap.
 - [ ] Link to the site from ngcameroon.com and from the GitHub page.
 
-## Afterwards
+## What the free plans cannot do
 
-- **Image uploads.** Firebase Storage needs the Blaze plan too, so this becomes possible after step 2.
-- **Watch the costs** each week for the first month, then each month.
+- **Backups.** Firebase's scheduled backups need its paid plan. Until then, the published codelabs can
+  be saved by hand. A small script for that is still to be written.
+- **Image uploads.** Firebase Storage needs the paid plan too. Images can still be linked from other
+  addresses.
+- **Large traffic.** Past Vercel's or Firebase's limits, the site or the database stops until the limit
+  resets. Nothing is ever charged.
 
 ## If something goes wrong
 
-| Problem | What to do |
-|---|---|
-| A bad version is live | In App Hosting, roll back to the previous rollout |
-| Costs rise unexpectedly | Set the maximum number of servers to 1, then look for the cause in Usage |
-| A published codelab must go | A reviewer unpublishes it at `/write/review` |
-| The project owner cannot sign in | Make sure that a second person is an Owner before launch |
+| Problem                     | What to do                                               |
+| --------------------------- | -------------------------------------------------------- |
+| A bad version is live       | In Vercel, Deployments, promote the previous one again   |
+| The site stops near a limit | Look at Usage in Vercel and in Firebase to see which one |
+| A published codelab must go | A reviewer unpublishes it at `/write/review`             |
+| The owner cannot sign in    | Make sure that a second person has access before launch  |
