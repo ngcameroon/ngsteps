@@ -7,6 +7,7 @@ import { Drafts } from './drafts/drafts';
 import { MyCodelabsPage } from './my-codelabs/my-codelabs-page';
 import type { EditorPage } from './editor/editor-page';
 import { provideFirebase } from './firebase';
+import { Notices } from './notices/notices';
 import { ReviewListPage } from './review/review-list-page';
 import type { ReviewPage } from './review/review-page';
 import { Reviews } from './review/reviews';
@@ -67,5 +68,9 @@ export const writePages: Routes = [
 
 /** The pages with what they need. Provided here, so that learners do not download Firebase. */
 export const writeRoutes: Routes = [
-  { path: '', providers: [provideFirebase(), Account, Drafts, Reviews], children: writePages },
+  {
+    path: '',
+    providers: [provideFirebase(), Account, Drafts, Notices, Reviews],
+    children: writePages,
+  },
 ];

@@ -25,6 +25,13 @@ losing something is edited as Markdown.
 The emulators make pretend accounts and keep everything on your own computer. They forget it all when
 they stop.
 
+## Emails to creators
+
+When a reviewer answers, the server emails the creator: see
+[server/notify.ts](../projects/platform/src/server/notify.ts). With the emulators, the server prints the
+emails in the terminal instead of sending them. Online, it needs `RESEND_API_KEY` and `NOTIFY_SECRET`,
+as the [launch plan](launch-plan.md#emails-to-creators) explains.
+
 ## Reviewing
 
 Reviewers read what creators send, at `/write/review`. To become one on the emulators, sign in once,

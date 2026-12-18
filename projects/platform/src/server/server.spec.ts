@@ -3,6 +3,7 @@ import { findCodelab, loadCodelabs } from './codelabs';
 import type { Request, Response } from 'express';
 import { SITE_PREVIEW, drawPreview, toPreview } from './preview';
 import { forwardSignIn } from './sign-in';
+import { decryptContact, encryptContact, makeKey, reviewEmail } from './notify';
 import { toSitemap } from './sitemap';
 
 const codelab: CodelabSummary = {
@@ -89,5 +90,32 @@ describe('server', () => {
     const req = { method: 'POST', originalUrl: '/__/auth/handler' };
     await forwardSignIn(req as unknown as Request, res as unknown as Response);
     expect(res.sendStatus).toHaveBeenCalledWith(405);
+  });
+
+  describe('emails to creators', () => {
+    const contact = { uid: 'ada', email: 'ada@example.com', draftId: 'd1' };
+
+    it('keeps the address unreadable, and only this server can read it back', async () => {
+      const key = await makeKey('secret');
+      const text = await encryptContact(contact, key);
+      expect(text).not.toContain('ada');
+      expect(await decryptContact(text, key)).toEqual(contact);
+      expect(await decryptContact(text, await makeKey('another secret'))).toBeUndefined();
+      const changed = text.slice(0, -2) + (text.endsWith('A') ? 'BB' : 'AA');
+      expect(await decryptContact(changed, key)).toBeUndefined();
+      expect(await decryptContact('nonsense', key)).toBeUndefined();
+    });
+
+    it('says what happened, with the right link', () => {
+      const live = reviewEmail('ada@example.com', 'published', 'Forms & more', 'd1', 'forms');
+      expect(live.subject).toBe('“Forms & more” is published on ngSteps');
+      expect(live.text).toContain('https://steps.ngcameroon.com/codelabs/forms');
+      const back = reviewEmail('ada@example.com', 'changes', 'A\nlab', 'd1');
+      expect(back.subject).toBe('A reviewer asked for changes to “A lab”');
+      expect(back.text).toContain('https://steps.ngcameroon.com/write/d1');
+      expect(reviewEmail('a@b.c', 'unpublished', '', 'd1').subject).toBe(
+        '“your codelab” was taken off ngSteps',
+      );
+    });
   });
 });

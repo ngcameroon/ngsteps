@@ -18,6 +18,7 @@ import {
 } from '@angular/fire/firestore';
 import { map, type Observable } from 'rxjs';
 import type { Person } from '../account/account';
+import { Notices } from '../notices/notices';
 import {
   emptyContent,
   type Draft,
@@ -52,6 +53,7 @@ export const draftConverter: FirestoreDataConverter<Draft> = {
 export class Drafts {
   private readonly injector = inject(Injector);
   private readonly firestore = inject(Firestore);
+  private readonly notices = inject(Notices);
   private readonly drafts = collection(this.firestore, 'drafts');
 
   /** Newest first. Keeps itself up to date. */
@@ -92,7 +94,9 @@ export class Drafts {
   }
 
   async setStatus(id: string, status: DraftStatus): Promise<void> {
-    await this.update(id, { status });
+    // So that the creator hears about the answer.
+    const contact = status === 'review' ? await this.notices.contactFor(id) : undefined;
+    await this.update(id, { status, ...(contact && { contact }) });
   }
 
   /** Takes it off the site. It becomes a draft again. Only reviewers may add comments. */

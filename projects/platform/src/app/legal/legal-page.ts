@@ -1,8 +1,6 @@
 import { Component, ViewEncapsulation, input } from '@angular/core';
 import { Footer } from '../shared/footer';
 
-export const CONTACT_EMAIL = 'angular.cameroon.dev@gmail.com';
-
 @Component({
   selector: 'app-legal-page',
   imports: [Footer],

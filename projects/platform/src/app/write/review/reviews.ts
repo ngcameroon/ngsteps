@@ -15,6 +15,7 @@ import { map, type Observable } from 'rxjs';
 import type { Person } from '../account/account';
 import { toPublished, type Draft, type ReviewComment } from '../drafts/draft';
 import { Drafts, draftConverter } from '../drafts/drafts';
+import { Notices } from '../notices/notices';
 import { findFreeAddress } from './address';
 
 /** The creator took it back, or someone else reviewed it, since it was opened. */
@@ -26,6 +27,7 @@ export class Reviews {
   private readonly injector = inject(Injector);
   private readonly firestore = inject(Firestore);
   private readonly store = inject(Drafts);
+  private readonly notices = inject(Notices);
   private readonly drafts = collection(this.firestore, 'drafts').withConverter(draftConverter);
 
   async isReviewer({ id }: Person): Promise<boolean> {
@@ -48,11 +50,12 @@ export class Reviews {
         updatedAt: serverTimestamp(),
       });
     });
+    void this.notices.tell(draft, 'changes');
   }
 
   /** Returns its public address. */
   async publish(draft: Draft): Promise<string> {
-    return this.decide(draft, async (transaction) => {
+    const published = await this.decide(draft, async (transaction) => {
       const codelab = (address: string) => doc(this.firestore, 'codelabs', address);
       const address =
         draft.publishedAs ??
@@ -68,12 +71,18 @@ export class Reviews {
       });
       return address;
     });
+    void this.notices.tell(draft, 'published', published);
+    return published;
   }
 
   async unpublish(address: string, reason: string): Promise<void> {
     const codelab = await this.run(() => getDoc(doc(this.firestore, 'codelabs', address)));
+    const draftId: string = codelab.get('draftId');
+    // Read before, because reviewers cannot read it once it is a draft again.
+    const draft = await this.store.load(draftId);
     const text = `A reviewer took this codelab off the site. ${reason}`;
-    await this.store.unpublish(codelab.get('draftId'), address, [{ step: -1, title: '', text }]);
+    await this.store.unpublish(draftId, address, [{ step: -1, title: '', text }]);
+    if (draft) void this.notices.tell(draft, 'unpublished');
   }
 
   /** Makes sure that the decision is about the text that the reviewer has read. */

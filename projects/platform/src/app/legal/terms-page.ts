@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE_NAME } from '../site';
-import { CONTACT_EMAIL, LegalPage } from './legal-page';
+import { CONTACT_EMAIL, SITE_NAME } from '../site';
+import { LegalPage } from './legal-page';
 
 @Component({
   selector: 'app-terms-page',

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { usesEmulators } from './app/firebase-config';
 import { BUILD, VERSION_PATH } from './app/updates';
 import { findCodelab, loadCodelabs } from './server/codelabs';
+import { CONTACT_PATH, REVIEW_PATH, makeContact, notifyReview } from './server/notify';
 import { SITE_PREVIEW, drawPreview, toPreview } from './server/preview';
 import { SIGN_IN_PATH, forwardSignIn } from './server/sign-in';
 import { toSitemap } from './server/sitemap';
@@ -34,6 +35,10 @@ if (BUILD !== undefined) {
     res.sendStatus(404);
   });
 }
+
+// Emails to creators about reviews. See server/notify.ts.
+app.post(CONTACT_PATH, express.json(), (req, res, next) => makeContact(req, res).catch(next));
+app.post(REVIEW_PATH, express.json(), (req, res, next) => notifyReview(req, res).catch(next));
 
 app.get('/sitemap.xml', async (_, res) => {
   const sitemap = toSitemap(await loadCodelabs());

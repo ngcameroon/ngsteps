@@ -63,6 +63,8 @@ export interface Draft extends DraftContent {
   readonly comments: readonly ReviewComment[];
   /** Its address among the public codelabs. Stays when the creator starts changing it again. */
   readonly publishedAs?: string;
+  /** The creator's email address, encrypted by the server, so that reviewers can reply. */
+  readonly contact?: string;
 }
 
 /** A codelab that a reviewer approved, as it is stored. Its ID is its address on the site. */

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE_NAME } from '../site';
-import { CONTACT_EMAIL, LegalPage } from './legal-page';
+import { CONTACT_EMAIL, SITE_NAME } from '../site';
+import { LegalPage } from './legal-page';
 
 @Component({
   selector: 'app-privacy-page',
@@ -44,8 +44,9 @@ import { CONTACT_EMAIL, LegalPage } from './legal-page';
       <ul>
         <li>your name, which we show as the author of the codelabs you publish;</li>
         <li>
-          your email address, which we use only to recognise your account. We never show it on the
-          site, and we do not send newsletters;
+          your email address, which we use to recognise your account, and to tell you when a
+          reviewer publishes your codelab, asks for changes, or takes it off the site. We never show
+          it on the site, and we do not send newsletters;
         </li>
         <li>your profile picture, which we do not use;</li>
         <li>an account ID, which links your drafts to you.</li>
@@ -55,7 +56,9 @@ import { CONTACT_EMAIL, LegalPage } from './legal-page';
         <li>
           <strong>Drafts</strong>, with their text, your name, your account ID, when you last
           changed them, and the comments of reviewers. Only you can see a draft, until you send it
-          for review. Then our reviewers can see it too.
+          for review. Then our reviewers can see it too, and they can see published ones. When you
+          send one, it also keeps your email address, encrypted so that only our server can read it
+          to send you the answer. Reviewers never see it.
         </li>
         <li>
           <strong>Published codelabs</strong>, which everyone can read, with your name as the
@@ -77,8 +80,8 @@ import { CONTACT_EMAIL, LegalPage } from './legal-page';
 
       <h2>Who else handles your data</h2>
       <p>
-        We never sell or rent your data, and we never share it for advertising. Two services do the
-        work for us, and only for us:
+        We never sell or rent your data, and we never share it for advertising. Three services do
+        the work for us, and only for us:
       </p>
       <ul>
         <li>
@@ -89,6 +92,11 @@ import { CONTACT_EMAIL, LegalPage } from './legal-page';
         <li>
           <strong>Vercel</strong> hosts the website.
           <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>.
+        </li>
+        <li>
+          <strong>Resend</strong> delivers our emails about reviews, so it receives your email
+          address and the email itself.
+          <a href="https://resend.com/legal/privacy-policy">Resend's privacy policy</a>.
         </li>
       </ul>
       <p>

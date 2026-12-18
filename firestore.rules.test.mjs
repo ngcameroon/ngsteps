@@ -134,6 +134,17 @@ test('drafts have the right shape', async () => {
   }
 });
 
+test('creators send their encrypted email address with a draft, and reviewers cannot change it', async () => {
+  const contact = 'x'.repeat(300);
+  await assertSucceeds(
+    updateDoc(doc(as('ada'), 'drafts/a'), { ...now, status: 'review', contact }),
+  );
+  await assertFails(updateDoc(doc(as('ada'), 'drafts/a'), { ...now, contact: 'x'.repeat(1001) }));
+  await assertFails(
+    updateDoc(doc(as('rose'), 'drafts/a'), { ...now, status: 'draft', comments, contact: 'mine' }),
+  );
+});
+
 test('creators send drafts for review but cannot publish them', async () => {
   await assertFails(updateDoc(doc(as('ada'), 'drafts/a'), { ...now, status: 'published' }));
   await assertSucceeds(updateDoc(doc(as('ada'), 'drafts/a'), { ...now, status: 'review' }));
@@ -154,8 +165,10 @@ test('only the owner deletes a draft', async () => {
 
 const comments = [{ step: 0, title: 'One', text: 'Say why.' }];
 
-test('reviewers read what is in review, and nothing else', async () => {
+test('reviewers read what is in review or published, and nothing else', async () => {
   await assertSucceeds(getDoc(doc(as('rose'), 'drafts/sent')));
+  await assertSucceeds(getDoc(doc(as('rose'), 'drafts/live')));
+  await assertFails(getDoc(doc(as('eve'), 'drafts/live')));
   await assertSucceeds(
     getDocs(query(collection(as('rose'), 'drafts'), where('status', '==', 'review'))),
   );

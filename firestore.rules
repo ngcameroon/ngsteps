@@ -25,10 +25,11 @@ service cloud.firestore {
     }
 
     // What creators work on. Only the person who writes one can see it, until it is sent for
-    // review.
+    // review. Reviewers also see published ones, whose text everyone can read anyway, so that they
+    // can tell the creator when they take one off the site.
     match /drafts/{draft} {
       allow read: if isOwner(resource.data)
-        || (resource.data.status == 'review' && isReviewer());
+        || (resource.data.status in ['review', 'published'] && isReviewer());
       allow create: if isOwner(request.resource.data)
         && request.resource.data.status == 'draft'
         && !request.resource.data.keys().hasAny(['comments', 'publishedAs'])
@@ -129,10 +130,12 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'ownerId', 'author', 'status', 'updatedAt',
           'title', 'summary', 'level', 'topics', 'angularVersion', 'steps',
-          'comments', 'publishedAs'
+          'comments', 'publishedAs', 'contact'
         ])
         && data.get('comments', []) is list && data.get('comments', []).size() <= 100
         && isText(data.get('publishedAs', ''), 80)
+        // The creator's email address, encrypted by the server.
+        && isText(data.get('contact', ''), 1000)
         && data.updatedAt == request.time
         && isText(data.author, 200)
         && isText(data.title, 100)
