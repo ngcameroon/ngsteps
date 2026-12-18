@@ -19,6 +19,10 @@ import { SITE_NAME } from '../site';
               <a href="https://www.ngcameroon.com" class="maker">Angular Cameroon</a>. It is not run
               by Google or the Angular team.
             </p>
+            <ul class="flex gap-6 text-sm">
+              <li><a routerLink="/privacy">Privacy policy</a></li>
+              <li><a routerLink="/terms">Terms of use</a></li>
+            </ul>
           </div>
           <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             <nav aria-labelledby="footer-learn">

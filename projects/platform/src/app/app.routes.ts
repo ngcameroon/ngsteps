@@ -22,6 +22,18 @@ export const routes: Routes = [
     loadComponent: () => import('./codelab/codelab-page').then((m) => m.CodelabPage),
   },
   {
+    path: 'privacy',
+    title: `Privacy policy | ${SITE_NAME}`,
+    data: { description: `What ${SITE_NAME} collects, why, and how to have it deleted.` },
+    loadComponent: () => import('./legal/privacy-page').then((m) => m.PrivacyPage),
+  },
+  {
+    path: 'terms',
+    title: `Terms of use | ${SITE_NAME}`,
+    data: { description: `The rules for reading and writing codelabs on ${SITE_NAME}.` },
+    loadComponent: () => import('./legal/terms-page').then((m) => m.TermsPage),
+  },
+  {
     // Loaded on its own, because it brings Firebase with it.
     path: 'write',
     loadChildren: () => import('./write/write.routes').then((m) => m.writeRoutes),

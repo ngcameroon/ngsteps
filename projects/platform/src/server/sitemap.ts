@@ -6,6 +6,8 @@ export function toSitemap(codelabs: readonly CodelabSummary[]): string {
   const paths = [
     '/',
     '/codelabs',
+    '/privacy',
+    '/terms',
     ...codelabs.flatMap(({ id, stepMinutes }) => stepMinutes.map((_, step) => stepPath(id, step))),
   ];
   const urls = paths.map((path) => `<url><loc>${SITE_URL}${path}</loc></url>`);

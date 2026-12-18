@@ -23,7 +23,8 @@ describe('server', () => {
 
   it('lists every step in the sitemap', () => {
     const sitemap = toSitemap([codelab]);
-    expect(sitemap.match(/<loc>/g)?.length).toBe(5);
+    expect(sitemap.match(/<loc>/g)?.length).toBe(7);
+    expect(sitemap).toContain('<loc>https://steps.ngcameroon.com/privacy</loc>');
     expect(sitemap).toContain(
       '<loc>https://steps.ngcameroon.com/codelabs/forms%20%26%20more</loc>',
     );

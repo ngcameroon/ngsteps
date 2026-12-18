@@ -1,12 +1,12 @@
 import { Component, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { SITE_NAME } from '../../site';
 import { Account, type Provider } from './account';
 
 @Component({
   selector: 'app-sign-in-page',
-  imports: [HlmButton],
+  imports: [HlmButton, RouterLink],
   template: `
     <div class="squared-paper min-h-[calc(100svh-3.5rem)]">
       <div
@@ -75,7 +75,14 @@ import { Account, type Provider } from './account';
           <p role="alert" class="mt-4 font-medium empty:hidden">{{ problem() }}</p>
           <p class="text-muted-foreground mt-6 text-sm leading-relaxed">
             {{ siteName }} shows your name on the codelabs you publish. It never shows your email
-            address.
+            address. Read our
+            <a routerLink="/privacy" class="text-foreground underline underline-offset-2"
+              >privacy policy</a
+            >
+            and
+            <a routerLink="/terms" class="text-foreground underline underline-offset-2"
+              >terms of use</a
+            >.
           </p>
         </section>
       </div>
