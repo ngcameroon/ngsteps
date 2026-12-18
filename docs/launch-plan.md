@@ -119,8 +119,9 @@ that both open the same account.
 
 ## What the free plans cannot do
 
-- **Backups.** Firebase's scheduled backups need its paid plan. Until then, the published codelabs can
-  be saved by hand. A small script for that is still to be written.
+- **Backups.** Firebase's scheduled backups need its paid plan. Until then, `npm run backup:codelabs`
+  saves the published codelabs. Run it each week, and after publishing. Drafts cannot be saved this
+  way. See the [development guide](development.md#backups).
 - **Image uploads.** Firebase Storage needs the paid plan too. Images can still be linked from other
   addresses.
 - **Large traffic.** Past Vercel's or Firebase's limits, the site or the database stops until the limit

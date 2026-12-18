@@ -14,6 +14,7 @@
     "emulators": "npx firebase-tools@16 emulators:start --project demo-ngsteps",
     "deploy:rules": "npx firebase-tools@16 deploy --only firestore:rules",
     "emulators:reviewer": "node tools/make-reviewers.mjs",
+    "backup:codelabs": "node tools/backup-codelabs.mjs",
     "serve:ssr:platform": "node dist/platform/server/server.mjs"
   },
   "private": true,

@@ -53,6 +53,9 @@ Thumbs.db
 # Nx cache, created by the Spartan command-line tool
 /.nx/
 
+# Copies of the published codelabs, made by `npm run backup:codelabs`
+/backups/
+
 # Which Firebase project this copy uses
 .env.local
 .firebaserc
