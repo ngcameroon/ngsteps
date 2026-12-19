@@ -3,7 +3,8 @@ import { findCodelab, loadCodelabs } from './codelabs';
 import type { Request, Response } from 'express';
 import { SITE_PREVIEW, drawPreview, toPreview } from './preview';
 import { forwardSignIn } from './sign-in';
-import { decryptContact, encryptContact, makeKey, reviewEmail } from './notify';
+import { reviewEmail } from './email';
+import { decryptContact, encryptContact, makeKey } from './notify';
 import { toSitemap } from './sitemap';
 
 const codelab: CodelabSummary = {
@@ -106,16 +107,26 @@ describe('server', () => {
       expect(await decryptContact('nonsense', key)).toBeUndefined();
     });
 
-    it('says what happened, with the right link', () => {
-      const live = reviewEmail('ada@example.com', 'published', 'Forms & more', 'd1', 'forms');
-      expect(live.subject).toBe('“Forms & more” is published on ngSteps');
-      expect(live.text).toContain('https://steps.ngcameroon.com/codelabs/forms');
+    it('says what happened, with the right link, as a page and as plain text', () => {
+      const live = reviewEmail('ada@example.com', 'published', 'Forms', 'd1', 'forms');
+      expect(live.subject).toBe('“Forms” is published');
       const back = reviewEmail('ada@example.com', 'changes', 'A\nlab', 'd1');
-      expect(back.subject).toBe('A reviewer asked for changes to “A lab”');
-      expect(back.text).toContain('https://steps.ngcameroon.com/write/d1');
+      expect(back.subject).toBe('“A lab” needs a few changes');
+      for (const part of ['text', 'html'] as const) {
+        expect(live[part]).toContain('https://steps.ngcameroon.com/codelabs/forms');
+        expect(back[part]).toContain('https://steps.ngcameroon.com/write/d1');
+      }
       expect(reviewEmail('a@b.c', 'unpublished', '', 'd1').subject).toBe(
-        '“your codelab” was taken off ngSteps',
+        'Your codelab was taken off the site',
       );
+    });
+
+    it('shows a title as text, whatever is in it', () => {
+      const title = '<img src=x> & "more"';
+      const { html, text } = reviewEmail('ada@example.com', 'changes', title, 'd1');
+      expect(html).not.toContain('<img');
+      expect(html).toContain('&lt;img src=x&gt; &amp; &quot;more&quot;');
+      expect(text).toContain(title);
     });
   });
 });

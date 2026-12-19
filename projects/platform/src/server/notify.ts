@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { createRemoteJWKSet, decodeJwt, jwtVerify } from 'jose';
 import { firebaseConfig, usesEmulators } from '../app/firebase-config';
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../app/site';
+import { CONTACT_EMAIL, SITE_NAME } from '../app/site';
+import { reviewEmail, type Email, type Outcome } from './email';
 
 /**
  * Emails creators when a reviewer answers. The site never shows a creator's email address, and the
@@ -14,19 +15,12 @@ import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../app/site';
 export const CONTACT_PATH = '/notify/contact';
 export const REVIEW_PATH = '/notify/review';
 
-export type Outcome = 'published' | 'changes' | 'unpublished';
 const OUTCOMES: readonly Outcome[] = ['published', 'changes', 'unpublished'];
 
 interface Contact {
   readonly uid: string;
   readonly email: string;
   readonly draftId: string;
-}
-
-export interface Email {
-  readonly to: string;
-  readonly subject: string;
-  readonly text: string;
 }
 
 const env = (name: string) => process.env[name] || undefined;
@@ -58,52 +52,6 @@ export async function decryptContact(text: string, key: CryptoKey): Promise<Cont
     return JSON.parse(new TextDecoder().decode(data)) as Contact;
   } catch {
     return undefined;
-  }
-}
-
-const oneLine = (text: unknown) =>
-  String(text ?? '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 100) || 'your codelab';
-
-const FOOTER = `\n\n${SITE_NAME}, by Angular Cameroon\nYou get this email because you sent a codelab for review. Questions? Reply to this email.\n`;
-
-export function reviewEmail(
-  to: string,
-  outcome: Outcome,
-  title: string,
-  draftId: string,
-  address?: string,
-): Email {
-  const name = `“${oneLine(title)}”`;
-  const editor = `${SITE_URL}/write/${encodeURIComponent(draftId)}`;
-  switch (outcome) {
-    case 'published':
-      return {
-        to,
-        subject: `${name} is published on ${SITE_NAME}`,
-        text:
-          `Good news: a reviewer published your codelab ${name}. Everyone can read it now:\n` +
-          `${SITE_URL}/codelabs/${encodeURIComponent(address ?? '')}\n\n` +
-          `Thank you for writing it.${FOOTER}`,
-      };
-    case 'changes':
-      return {
-        to,
-        subject: `A reviewer asked for changes to ${name}`,
-        text:
-          `A reviewer read your codelab ${name} and left comments. Open it to read them and make ` +
-          `the changes:\n${editor}\n\nWhen you are done, send it for review again.${FOOTER}`,
-      };
-    case 'unpublished':
-      return {
-        to,
-        subject: `${name} was taken off ${SITE_NAME}`,
-        text:
-          `A reviewer took your codelab ${name} off the site, and left a comment that explains ` +
-          `why. It is a draft again:\n${editor}\n\nChange it, then send it for review again.${FOOTER}`,
-      };
   }
 }
 
@@ -182,6 +130,7 @@ async function send(email: Email): Promise<string | undefined> {
       to: [email.to],
       subject: email.subject,
       text: email.text,
+      html: email.html,
     }),
   });
   if (response.ok) return undefined;
