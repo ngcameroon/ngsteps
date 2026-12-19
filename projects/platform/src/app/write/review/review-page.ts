@@ -104,9 +104,9 @@ export class ReviewPage {
 
   protected async publish(draft: Draft): Promise<void> {
     await this.finish(async () => {
-      const address = await this.reviews.publish(draft);
+      const { address, notice } = await this.reviews.publish(draft);
       this.catalogue.reload();
-      return { title: draft.title, address };
+      return { title: draft.title, address, notice };
     });
   }
 
@@ -117,8 +117,8 @@ export class ReviewPage {
       return;
     }
     await this.finish(async () => {
-      await this.reviews.sendBack(draft, this.comments());
-      return { title: draft.title };
+      const notice = await this.reviews.sendBack(draft, this.comments());
+      return { title: draft.title, notice };
     });
   }
 

@@ -132,7 +132,8 @@ async function signedIn(req: Request): Promise<{ uid: string; email?: string } |
       uid: claims.sub,
       email: typeof claims['email'] === 'string' ? claims['email'] : undefined,
     };
-  } catch {
+  } catch (error) {
+    console.error(`Sign-in token refused: ${error instanceof Error ? error.message : error}`);
     return undefined;
   }
 }
@@ -160,12 +161,17 @@ async function publishedTitle(address: string, draftId: string): Promise<string 
   return fields?.['draftId']?.stringValue === draftId ? fields['title']?.stringValue : undefined;
 }
 
-async function send(email: Email): Promise<boolean> {
+/** Why an email did not go out. Vercel shows it under Logs. Never with the creator's address. */
+function refuse(res: Response, status: number, reason: string): void {
+  console.error(`No email: ${reason}`);
+  res.status(status).json({ reason });
+}
+
+async function send(email: Email): Promise<string | undefined> {
   const apiKey = env('RESEND_API_KEY');
   if (!apiKey) {
-    if (!usesEmulators) return false;
     console.log(`Email to ${email.to}: ${email.subject}\n${email.text}`);
-    return true;
+    return undefined;
   }
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -178,62 +184,61 @@ async function send(email: Email): Promise<boolean> {
       text: email.text,
     }),
   });
-  if (!response.ok) console.error(`Resend answered ${response.status}: ${await response.text()}`);
-  return response.ok;
+  if (response.ok) return undefined;
+  return `Resend answered ${response.status}: ${(await response.text()).replaceAll(email.to, '(creator)')}`;
 }
+
+/** Undefined when a setting is missing. Then nothing is promised to creators either. */
+async function settings(): Promise<CryptoKey | undefined> {
+  return env('RESEND_API_KEY') || usesEmulators ? secretKey() : undefined;
+}
+const NOT_SET_UP = 'RESEND_API_KEY or NOTIFY_SECRET is missing';
 
 /** For a creator who sends a codelab for review: their address, encrypted for this draft. */
 export async function makeContact(req: Request, res: Response): Promise<void> {
-  const key = await secretKey();
-  const person = await signedIn(req);
+  const key = await settings();
+  if (!key) return refuse(res, 503, NOT_SET_UP);
   const draftId = (req.body as { draftId?: unknown } | undefined)?.draftId;
-  if (!key) {
-    res.sendStatus(503);
-  } else if (!person?.email) {
-    res.sendStatus(401);
-  } else if (typeof draftId !== 'string' || !draftId) {
-    res.sendStatus(400);
-  } else {
-    const contact = await encryptContact({ uid: person.uid, email: person.email, draftId }, key);
-    res.json({ contact });
-  }
+  if (typeof draftId !== 'string' || !draftId) return refuse(res, 400, 'the request has no draft');
+  const person = await signedIn(req);
+  if (!person) return refuse(res, 401, 'the creator is not signed in');
+  if (!person.email) return refuse(res, 422, 'the creator has no email address');
+  res.json({
+    contact: await encryptContact({ uid: person.uid, email: person.email, draftId }, key),
+  });
 }
 
 /** For a reviewer who has answered: tells the creator. */
 export async function notifyReview(req: Request, res: Response): Promise<void> {
-  const key = await secretKey();
+  const key = await settings();
+  if (!key) return refuse(res, 503, NOT_SET_UP);
   const body = (req.body ?? {}) as Record<string, unknown>;
   const { draftId, outcome, contact, title, address } = body;
-  const person = await signedIn(req);
-  if (!key) {
-    res.sendStatus(503);
-    return;
-  }
-  if (!person || !(await isReviewer(req, person.uid))) {
-    res.sendStatus(403);
-    return;
-  }
-  const to = typeof contact === 'string' ? await decryptContact(contact, key) : undefined;
   if (
-    !to ||
     typeof draftId !== 'string' ||
-    to.draftId !== draftId ||
+    typeof contact !== 'string' ||
     !OUTCOMES.includes(outcome as Outcome)
   ) {
-    res.sendStatus(400);
-    return;
+    return refuse(res, 400, 'the request is not complete');
+  }
+  const person = await signedIn(req);
+  if (!person) return refuse(res, 401, 'the reviewer is not signed in');
+  if (!(await isReviewer(req, person.uid))) return refuse(res, 403, 'the sender is no reviewer');
+  const to = await decryptContact(contact, key);
+  if (to?.draftId !== draftId) {
+    return refuse(res, 400, 'the address cannot be read. Was NOTIFY_SECRET changed?');
   }
   let name = typeof title === 'string' ? title : '';
   if (outcome === 'published') {
     // Only for a codelab that is really online, with its real title.
     const published =
       typeof address === 'string' ? await publishedTitle(address, draftId) : undefined;
-    if (published === undefined) {
-      res.sendStatus(409);
-      return;
-    }
+    if (published === undefined) return refuse(res, 409, 'the codelab is not online');
     name = published;
   }
-  const email = reviewEmail(to.email, outcome as Outcome, name, draftId, address as string);
-  res.sendStatus((await send(email)) ? 204 : 502);
+  const problem = await send(
+    reviewEmail(to.email, outcome as Outcome, name, draftId, address as string),
+  );
+  if (problem) return refuse(res, 502, problem);
+  res.sendStatus(204);
 }

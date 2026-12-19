@@ -5,6 +5,7 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { Catalogue } from '../../catalogue/catalogue';
 import type { CodelabSummary } from '../../catalogue/codelab-summary';
+import { describeNotice } from '../notices/notices';
 import { Reviews } from './reviews';
 
 @Component({
@@ -116,11 +117,11 @@ export class PublishedList {
     this.busy.set(true);
     this.problem.set('');
     try {
-      await this.reviews.unpublish(id, reason.trim());
+      const notice = await this.reviews.unpublish(id, reason.trim());
       this.catalogue.reload();
       this.unpublished.emit();
       this.chosen.set(undefined);
-      this.done.set(`“${title}” is no longer on the site.`);
+      this.done.set(`“${title}” is no longer on the site. ${describeNotice(notice)}`);
     } catch {
       this.problem.set('That did not work. Refresh the page, then try again.');
     } finally {

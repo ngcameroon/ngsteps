@@ -30,8 +30,13 @@ export class Updates {
     if (!this.browser || BUILD === undefined) return;
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) void this.check();
-      // Guards have run by now, so leaving the page is allowed.
-      if (event instanceof ResolveStart && this.outdated) this.load(event.urlAfterRedirects);
+      // Guards have run by now, so leaving the page is allowed. A page that gets a message from the
+      // one before it, such as the result of a review, would lose it.
+      if (event instanceof ResolveStart && this.outdated) {
+        if (this.router.currentNavigation()?.extras.info === undefined) {
+          this.load(event.urlAfterRedirects);
+        }
+      }
     });
     this.document.addEventListener('visibilitychange', () => {
       if (this.document.visibilityState === 'visible') void this.check();
@@ -44,16 +49,23 @@ export class Updates {
    */
   recover(error: unknown, url: string): boolean {
     if (!this.browser || !isMissingFile(error)) return false;
-    const storage = this.document.defaultView?.sessionStorage;
-    const attempt = `${BUILD} ${url}`;
-    try {
-      if (storage?.getItem(RELOADED_KEY) === attempt) return false;
-      storage?.setItem(RELOADED_KEY, attempt);
-    } catch {
-      // Without storage, reloading once more is still better than a broken page.
-    }
+    if (!this.firstTry(url)) return false;
     this.load(url);
     return true;
+  }
+
+  /** Whether this version has not loaded the page again for this reason yet. Prevents loops. */
+  private firstTry(reason: string): boolean {
+    const attempt = `${BUILD} ${reason}`;
+    try {
+      const storage = this.document.defaultView?.sessionStorage;
+      if (storage?.getItem(RELOADED_KEY) === attempt) return false;
+      storage?.setItem(RELOADED_KEY, attempt);
+      return true;
+    } catch {
+      // Without storage nothing can stop a loop, so the visitor reloads the page themselves.
+      return false;
+    }
   }
 
   private async check(): Promise<void> {
@@ -62,7 +74,7 @@ export class Updates {
     try {
       const response = await fetch(VERSION_PATH, { cache: 'no-store' });
       const { build } = (await response.json()) as { build?: string };
-      this.outdated = typeof build === 'string' && build !== BUILD;
+      this.outdated = typeof build === 'string' && build !== BUILD && this.firstTry(build);
     } catch {
       // Offline, or the server is busy. The next check tries again.
     }

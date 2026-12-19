@@ -15,7 +15,7 @@ import { map, type Observable } from 'rxjs';
 import type { Person } from '../account/account';
 import { toPublished, type Draft, type ReviewComment } from '../drafts/draft';
 import { Drafts, draftConverter } from '../drafts/drafts';
-import { Notices } from '../notices/notices';
+import { Notices, type Notice } from '../notices/notices';
 import { findFreeAddress } from './address';
 
 /** The creator took it back, or someone else reviewed it, since it was opened. */
@@ -42,7 +42,8 @@ export class Reviews {
     );
   }
 
-  async sendBack(draft: Draft, comments: readonly ReviewComment[]): Promise<void> {
+  /** Returns whether the creator was told, like the other two decisions. */
+  async sendBack(draft: Draft, comments: readonly ReviewComment[]): Promise<Notice> {
     await this.decide(draft, async (transaction) => {
       transaction.update(doc(this.firestore, 'drafts', draft.id), {
         status: 'draft',
@@ -50,11 +51,10 @@ export class Reviews {
         updatedAt: serverTimestamp(),
       });
     });
-    void this.notices.tell(draft, 'changes');
+    return this.notices.tell(draft, 'changes');
   }
 
-  /** Returns its public address. */
-  async publish(draft: Draft): Promise<string> {
+  async publish(draft: Draft): Promise<{ address: string; notice: Notice }> {
     const published = await this.decide(draft, async (transaction) => {
       const codelab = (address: string) => doc(this.firestore, 'codelabs', address);
       const address =
@@ -71,18 +71,17 @@ export class Reviews {
       });
       return address;
     });
-    void this.notices.tell(draft, 'published', published);
-    return published;
+    return { address: published, notice: await this.notices.tell(draft, 'published', published) };
   }
 
-  async unpublish(address: string, reason: string): Promise<void> {
+  async unpublish(address: string, reason: string): Promise<Notice> {
     const codelab = await this.run(() => getDoc(doc(this.firestore, 'codelabs', address)));
     const draftId: string = codelab.get('draftId');
     // Read before, because reviewers cannot read it once it is a draft again.
     const draft = await this.store.load(draftId);
     const text = `A reviewer took this codelab off the site. ${reason}`;
     await this.store.unpublish(draftId, address, [{ step: -1, title: '', text }]);
-    if (draft) void this.notices.tell(draft, 'unpublished');
+    return draft ? this.notices.tell(draft, 'unpublished') : 'no-address';
   }
 
   /** Makes sure that the decision is about the text that the reviewer has read. */

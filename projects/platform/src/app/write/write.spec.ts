@@ -14,6 +14,7 @@ import {
   type ReviewComment,
 } from './drafts/draft';
 import { Drafts } from './drafts/drafts';
+import type { Notice } from './notices/notices';
 import { INCLUDED, findFreeAddress, toAddress } from './review/address';
 import { ChangedSince, Reviews } from './review/reviews';
 import { writePages } from './write.routes';
@@ -88,16 +89,19 @@ class FakeReviews {
   }
   async sendBack({ id }: Draft, comments: readonly ReviewComment[]) {
     this.drafts.add(id, { ...this.drafts.all.get(id), status: 'draft', comments });
+    return this.notice;
   }
+  notice: Notice = 'sent';
   readonly unpublished: string[][] = [];
   async unpublish(address: string, reason: string) {
     this.unpublished.push([address, reason]);
+    return this.notice;
   }
   async publish({ id }: Draft) {
     if (this.changedSince) throw new ChangedSince();
     const changes = { status: 'published' as const, publishedAs: 'a-lab', comments: [] };
     this.drafts.add(id, { ...this.drafts.all.get(id), ...changes });
-    return 'a-lab';
+    return { address: 'a-lab', notice: this.notice };
   }
 }
 
@@ -421,6 +425,7 @@ describe('writing area', () => {
       // Back where the reviewer was.
       await press(harness, 'Steps');
       expect(harness.routeNativeElement!.textContent).toContain('About step 2');
+      reviews.notice = 'no-address';
       await press(harness, 'Send back');
       expect(drafts.all.get('a')?.status).toBe('draft');
       expect(drafts.all.get('a')?.comments).toEqual([
@@ -429,6 +434,7 @@ describe('writing area', () => {
       ]);
       expect(url()).toBe('/write/review');
       expect(harness.routeNativeElement!.textContent).toContain('went back to its creator');
+      expect(harness.routeNativeElement!.textContent).toContain('No email went out');
     });
 
     it('publishes after asking once more', async () => {
@@ -439,6 +445,7 @@ describe('writing area', () => {
       expect(drafts.all.get('a')?.status).toBe('published');
       const page = harness.routeNativeElement!;
       expect(page.textContent).toContain('is published');
+      expect(page.textContent).toContain('We told the creator by email.');
       expect(reload).toHaveBeenCalledOnce();
     });
 

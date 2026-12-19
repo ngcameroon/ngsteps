@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { wholeMinutes, type Draft } from '../drafts/draft';
+import { describeNotice, type Notice } from '../notices/notices';
 import { PublishedList } from './published-list';
 import { Reviews } from './reviews';
 
@@ -12,6 +13,7 @@ const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyl
 export interface Decision {
   readonly title: string;
   readonly address?: string;
+  readonly notice: Notice;
 }
 
 function describeKind({ publishedAs, comments }: Draft): string | undefined {
@@ -43,6 +45,7 @@ function describeKind({ publishedAs, comments }: Draft): string | undefined {
           } @else {
             “{{ done.title }}” went back to its creator with your comments.
           }
+          {{ describeNotice(done.notice) }}
         </p>
       }
 
@@ -86,6 +89,7 @@ function describeKind({ publishedAs, comments }: Draft): string | undefined {
 })
 export class ReviewListPage {
   private readonly reviews = inject(Reviews);
+  protected readonly describeNotice = describeNotice;
 
   protected readonly decision = signal(
     inject(Router).currentNavigation()?.extras.info as Decision | undefined,
