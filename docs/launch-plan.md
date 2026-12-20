@@ -115,26 +115,26 @@ email from `steps@ngcameroon.com`, sent by [Resend](https://resend.com) for free
 [server/notify.ts](../projects/platform/src/server/notify.ts). Until this is set up, reviews work
 without emails.
 
-- [ ] **You:** create a free account at resend.com. Under Domains, add `ngcameroon.com`.
-- [ ] **You:** add the records it shows in Vercel, under the team's Domains, `ngcameroon.com`, DNS
+- [x] **You:** create a free account at resend.com. Under Domains, add `ngcameroon.com`.
+- [x] **You:** add the records it shows in Vercel, under the team's Domains, `ngcameroon.com`, DNS
       Records. Type each name without `.ngcameroon.com`, for example `send` or `resend._domainkey`.
       Then press Verify in Resend.
-- [ ] **You:** in Resend, under API Keys, create a key with sending access only.
-- [ ] **You:** in Vercel, Settings, Environment Variables, add for Production:
+- [x] **You:** in Resend, under API Keys, create a key with sending access only.
+- [x] **You:** in Vercel, Settings, Environment Variables, add for Production:
   - `RESEND_API_KEY`: the key from Resend.
   - `NOTIFY_SECRET`: a long random text. Make one with
     `node -e "console.log(crypto.randomBytes(32).toString('base64url'))"`. **Never change it**: drafts
     already in review would lose their email address.
-- [ ] **You:** redeploy in Vercel.
-- [ ] **Check:** send a codelab for review with your own account, then send it back with a comment, and
+- [x] **You:** redeploy in Vercel.
+- [x] **Check:** send a codelab for review with your own account, then send it back with a comment, and
       look in your inbox. Also look in the spam folder.
 
 ## 5. Before telling people
 
 - [ ] At least five real codelabs. Two of the three that come with the site are about writing codelabs.
 - [x] A privacy page and simple terms: what is stored about creators, and who may use their text.
-- [ ] Decide who reviews, and how creators hear about the answer. The site sends no email yet.
-- [ ] A second person with access to the Firebase project, Google Cloud and the Vercel account.
+- [ ] Decide who reviews. Creators hear about the answer by email.
+- [ ] A second person with access to the Firebase project, Google Cloud, Vercel and Resend.
 - [x] Add the site to Google Search Console and submit the sitemap.
 - [ ] Link to the site from ngcameroon.com and from the GitHub page.
 
